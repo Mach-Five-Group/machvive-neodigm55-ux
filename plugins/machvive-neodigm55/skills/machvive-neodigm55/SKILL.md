@@ -1,6 +1,6 @@
 ---
 name: machvive-neodigm55
-description: Build pages with the Neodigm 55 UX web components (@machfivetechchicago/machvive-neodigm55-ux) — a page-level choreographer that sweeps colour across every themed element, plus toast, marquee, tooltip, menu, popup, panel, popover, icon and icon-button components, and effects (shake, countTo, typeOn, notify). Use this whenever the user mentions Neodigm, neodigm55, machvive UX, robinTheme, data-n55-theme, or any of the tags neodigm-toast, neodigm-marquee, neodigm-tulip, neodigm-buffet, neodigm-sodapop, neodigm-side-dish, neodigm-poptart, neodigm-icon, neodigm-acticon or neodigm-conductor, or wants an icon from icons.css or --n55-icon-*, or wants to shake an element, count a number up, type text on, or show a system notification the Neodigm way (neodigmUtils, data-n55-shake, data-n55-typeon) — even when they don't name the package. Also use when someone is porting the original Neodigm 55 IIFE library to web components, asking how to theme a page so attention moves across it, building a theme builder on CSS custom properties, or debugging why a component renders unthemed or why a colour sweep misses something.
+description: Build pages with the Neodigm 55 UX web components (@machfivetechchicago/machvive-neodigm55-ux) — a page-level choreographer that sweeps colour across every themed element, plus toast, marquee, tooltip, menu, popup, panel, popover, icon and icon-button components, an auth-flow element, and effects (shake, countTo, typeOn, notify). Use this whenever the user mentions Neodigm, neodigm55, machvive UX, robinTheme, data-n55-theme, or any of the tags neodigm-toast, neodigm-marquee, neodigm-tulip, neodigm-buffet, neodigm-sodapop, neodigm-side-dish, neodigm-poptart, neodigm-icon, neodigm-acticon, neodigm-conductor or neodigm-legit, or wants an icon from icons.css or --n55-icon-*, or wants to shake an element, count a number up, type text on, or show a system notification the Neodigm way (neodigmUtils, data-n55-shake, data-n55-typeon), or wire self-serve sign-in, sign-up and route guards with mvvLegit (doSignin, doSignout, doUNVERF, isRouteAllowed, signin_route, home_route, Navigo) — even when they don't name the package. Also use when someone is porting the original Neodigm 55 IIFE library to web components, asking how to theme a page so attention moves across it, building a theme builder on CSS custom properties, or debugging why a component renders unthemed or why a colour sweep misses something.
 ---
 
 # Neodigm 55 UX components
@@ -27,7 +27,8 @@ a worse Shoelace. Suggest `robinTheme` when they want to draw attention somewher
 ## Two layers, one contract
 
 **The conductor** (`/conductor`) owns the palette, motion gate, placement maths,
-choreography and the effects (`shake`, `countTo`, `typeOn`, `notify`). It has **no custom elements and never touches `HTMLElement`**, so it
+choreography, the effects (`shake`, `countTo`, `typeOn`, `notify`) and the auth-flow
+rules behind `<neodigm-legit>`. It has **no custom elements and never touches `HTMLElement`**, so it
 imports in bare Node — a build step, a CI check or a theme builder can use it with no
 DOM. Never add DOM dependencies to it; a test pins this both ways.
 
@@ -59,7 +60,7 @@ import { robinTheme, installTheme } from '@machfivetechchicago/machvive-neodigm5
 ```
 
 Subpaths: `/conductor`, `/conductor-element`, `/toast`, `/marquee`, `/tulip`, `/buffet`, `/side-dish`,
-`/sodapop`, `/poptart`, `/icon`, `/acticon`, and the stylesheet `/icons.css`.
+`/sodapop`, `/poptart`, `/icon`, `/acticon`, `/legit`, and the stylesheet `/icons.css`.
 
 Importing a component registers its tag. There is nothing to call.
 
@@ -300,6 +301,63 @@ notify('Ready', { title, icon });                 // only from a click/key
 
 Full guide: the wiki's [Conductor effects](https://github.com/Mach-Five-Group/machvive-neodigm55-ux/wiki/Conductor-Effects) page.
 
+### `<neodigm-legit>` — self-serve auth flow, routes built in
+
+The original's `mvvLegit`. Draws nothing. It owns the sign-in **state** and decides
+**where the page should go**; the app's router (Navigo, or any) does the going. Its
+eleven routes are built in, so every SaaS app gets the same splash / sign-up / verify /
+sign-in / forgot / home flow without redesigning it. Import `/legit`.
+
+```html
+<neodigm-legit base="https://api.example.com"></neodigm-legit>
+```
+```js
+import '@machfivetechchicago/machvive-neodigm55-ux/legit';
+const legit = document.querySelector('neodigm-legit');
+legit.addEventListener('neodigm-legit-navigate', (e) => router.navigate(e.detail.path));
+legit.addEventListener('neodigm-legit-state', (e) => { /* e.detail.state, e.detail.name */ });
+router.hooks({ before: (done, match) => done(legit.isRouteAllowed(match.url)) });
+
+legit.doSignin(accessToken);  // AUTH, saved, → home
+legit.doSignout();            // UNAUTH, session removed, → splash
+legit.doUNVERF();             // UNAUTH (not UNVERF, deliberately), → verf_link
+```
+
+States: `UNKNOWN` 0, `UNAUTH` 1, `UNVERF` 2, `UNKYC` 3, `AUTH` 4, `FORGOT` 5.
+
+| Route (token minus `_route`) | Allowed in states |
+| --- | --- |
+| `splash`, `error`, `offline` | all |
+| `signin` | 1, 2, 5 |
+| `signup`, `forgot` | 1 |
+| `verf_link` | 1, 2, 3 |
+| `home`, `resethash`, `signout` | 4 |
+| `resetforgot` | 5 |
+
+- **Tokens and paths are the same route**: `verf_link_route` ↔ `verf-link` (drop
+  `_route`, `_` → `-`). `isRouteAllowed` takes either, with or without `/` or `#/`;
+  `''` is splash. A route not in the table is allowed: it guards the auth flow, not the
+  app. App sections behind sign-in check against `home`. The server still enforces.
+- **Start-up**, a tick after connecting (so listeners added after the import catch
+  it): UNKNOWN → navigate splash → restore the saved state → after `splash-delay` ms
+  (default 3200) land: AUTH → home, UNVERF/UNKYC → resethash, FORGOT → resetforgot,
+  no session → UNAUTH and signin (`stay-on-splash` keeps it on splash). A
+  `?route=signup` in the page URL replaces signin as the landing, but never overrides
+  a signed-in or unverified session. A `do*` call during the splash cancels the landing.
+- **The navigate event is cancelable**: `preventDefault()` keeps a visitor where they
+  are (an invite landing that must not bounce to signin).
+- **`fetch` to `base`** (same origin, under its path) carries `Authorization: Bearer`,
+  `machvive` and `x-m5t-brand` (from `localStorage.mvvBrand`) while the element is
+  connected. A 401 or 403 while AUTH signs out. Other origins are untouched.
+- The session is plain JSON `{ state, ts, token }` in `localStorage` under
+  `storage-key` (default `mvv`). The host reflects `state="AUTH"` for CSS.
+- Headless, on `/conductor`: `LEGIT_STATES`, `LEGIT_ROUTES`, `isRouteAllowed(route,
+  state)`, `routeToken`, `routePath`, `landingRoute`, `inScope`.
+- Migrating: `setNavConroller(fn)` → the navigate event; `setOnState(fn)` → the state
+  event; `init({BASE})` → the `base` attribute; `neodigmOptCustom.MVV_SPLASH_DELAY` →
+  `splash-delay`, `MVV_SPLASH_2_SIGNIN: false` → `stay-on-splash`. `getConf` and
+  `showTJO` are gone. Old LZString sessions are not read: users sign in once.
+
 ## Choreography
 
 ```js
@@ -320,7 +378,7 @@ sweep but still flashes the tab — that is information, not movement.
 per tab session by default (`{ once: 'page' }` for once per load). It uses the
 original's storage key, so a visitor on a migrated site is not asked twice.
 
-## Six things that break an integration
+## Seven things that break an integration
 
 **1. `installTheme()` was never called**, or its selector does not match. Symptom:
 components render unthemed. The selector must match an **ancestor** of the themed
@@ -347,6 +405,14 @@ containing block that captures `position: fixed`, so it lands in the wrong place
 `data-n55-typeon-click`/`-hover` and `data-n55-notify` are wired by the element, not
 by importing the package. Symptom: clicks do nothing and nothing is logged. Put one
 `<neodigm-conductor>` anywhere in the page; the functions on `/conductor` need none.
+
+**7. Two navigation authorities.** `<neodigm-legit>`'s `do*` methods already
+navigate. If the app *also* navigates after them (a signup-success handler that goes
+to verf-link after `doUNVERF()`), or its own guards redirect alongside the navigate
+event, the two fight: flicker, or a `/verf-link ↔ /signup` loop that locks the tab.
+Let the element decide and keep the app passive. With `pubsub-js`, never make a
+command topic a dotted parent of a published event (`AUTH.SIGNUP` vs
+`AUTH.SIGNUP.SUCCESS`): delivery is hierarchical, so the event fires the command.
 
 ## Browser-only, like all custom elements
 

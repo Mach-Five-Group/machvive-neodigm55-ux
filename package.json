@@ -77,6 +77,10 @@
       "types": "./src/wc/neodigm-conductor/neodigm-conductor.d.ts",
       "default": "./src/wc/neodigm-conductor/neodigm-conductor.js"
     },
+    "./legit": {
+      "types": "./src/wc/neodigm-legit/neodigm-legit.d.ts",
+      "default": "./src/wc/neodigm-legit/neodigm-legit.js"
+    },
     "./icons.css": "./src/icons.css",
     "./package.json": "./package.json"
   },

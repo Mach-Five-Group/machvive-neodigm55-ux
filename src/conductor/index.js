@@ -33,3 +33,8 @@ export {
 } from './effects.js';
 
 export { notify } from './notify.js';
+
+export {
+  LEGIT_STATES, LEGIT_ROUTES, LEGIT_DEFAULTS,
+  stateName, isState, routeToken, routePath, isRouteAllowed, landingRoute, inScope
+} from './legit.js';

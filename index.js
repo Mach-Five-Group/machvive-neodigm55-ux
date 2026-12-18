@@ -17,6 +17,7 @@ import { NeodigmPoptart, readPoptart, triggerFor } from './src/wc/neodigm-poptar
 import { NeodigmIcon, resetIconWarning } from './src/wc/neodigm-icon/neodigm-icon.js';
 import { NeodigmActIcon, ACTICON_SIZES } from './src/wc/neodigm-acticon/neodigm-acticon.js';
 import { NeodigmConductor } from './src/wc/neodigm-conductor/neodigm-conductor.js';
+import { NeodigmLegit } from './src/wc/neodigm-legit/neodigm-legit.js';
 
 export { NeodigmToast, DEFAULT_DURATION };
 export { NeodigmMarquee, DEFAULT_SPEED, parseRuns, plainText };
@@ -28,6 +29,7 @@ export { NeodigmPoptart, readPoptart, triggerFor };
 export { NeodigmIcon, resetIconWarning };
 export { NeodigmActIcon, ACTICON_SIZES };
 export { NeodigmConductor };
+export { NeodigmLegit };
 export {
   THEMES, THEME_NAMES, OPT_OUT, THEME_ATTR, PULSE_ATTR,
   INK_DARK, INK_LIGHT, contrast, inkFor, WCAG_AA, legibleFor, NEUTRALS, SCHEME_ATTR,
@@ -37,5 +39,7 @@ export {
   place, rectOf, SIDES, ALIGNS, onExitIntent, EXIT_KEY,
   ICONS, ICON_NAMES, iconName, iconCss,
   shake, countTo, typeOn, typeOff, isTyping,
-  SHAKE_KEYFRAMES, SHAKE_TIMING, COUNT_DEFAULTS, TYPE_DEFAULTS, TYPE_MODES, notify
+  SHAKE_KEYFRAMES, SHAKE_TIMING, COUNT_DEFAULTS, TYPE_DEFAULTS, TYPE_MODES, notify,
+  LEGIT_STATES, LEGIT_ROUTES, LEGIT_DEFAULTS,
+  stateName, isState, routeToken, routePath, isRouteAllowed, landingRoute, inScope
 } from './src/conductor/index.js';

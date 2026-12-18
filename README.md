@@ -525,6 +525,90 @@ match, as the original's `q1st` did. A trigger themed `disabled` does nothing.
 - The other utils (`isMobile`, `genHash`, `capFirst`, `prettyTime`, `isJSON`,
   `fAsyncJS`…) are not ported; the platform covers each.
 
+## The auth flow: `<neodigm-legit>`
+
+`<neodigm-legit>` is the original's `mvvLegit`: the self-serve sign-in flow for a
+single-page app. It draws nothing. It holds the sign-in state, decides where the page
+should go, and says which routes that state may visit; your router does the going.
+The eleven routes are built in, so each SaaS app reuses the same flow instead of
+designing its own.
+
+```html
+<neodigm-legit base="https://api.example.com"></neodigm-legit>
+
+<script type="module">
+  import '@machfivetechchicago/machvive-neodigm55-ux/legit';
+  const legit = document.querySelector('neodigm-legit');
+
+  // Navigo here; any router works.
+  legit.addEventListener('neodigm-legit-navigate', (e) => router.navigate(e.detail.path));
+  router.hooks({ before: (done, match) => done(legit.isRouteAllowed(match.url)) });
+
+  // After your sign-in request succeeds:
+  legit.doSignin(accessToken);
+</script>
+```
+
+| Attribute | Meaning |
+| --- | --- |
+| `base` | The API's origin (and path, if it has one). Requests there carry the bearer token |
+| `splash-delay` | ms on splash before landing. Default 3200 |
+| `stay-on-splash` | A visitor with no session stays on splash instead of going to sign-in |
+| `storage-key` | The `localStorage` key for the session. Default `mvv` |
+| `state` | Set by the element: `UNKNOWN`, `UNAUTH`, `UNVERF`, `UNKYC`, `AUTH` or `FORGOT`, for CSS |
+
+| Method or event | |
+| --- | --- |
+| `doSignin(token)` | AUTH, the session saved, navigate to home |
+| `doSignout()` | UNAUTH, the session removed, navigate to splash |
+| `doUNVERF()` | UNAUTH (deliberately not UNVERF, so a reload lands on sign-in), navigate to verf_link |
+| `isRouteAllowed(route)` | Whether the current state may visit a route token or router path |
+| `state`, `stateName` | The current state, as a code (0–5) and a name |
+| `neodigm-legit-navigate` | `{ token, path }`, such as `verf_link_route` and `verf-link`. Cancelable |
+| `neodigm-legit-state` | `{ state, name }`, on every state change |
+
+| Route | Allowed in |
+| --- | --- |
+| `splash_route`, `error_route`, `offline_route` | every state |
+| `signin_route` | UNAUTH, UNVERF, FORGOT |
+| `signup_route`, `forgot_route` | UNAUTH |
+| `verf_link_route` | UNAUTH, UNVERF, UNKYC |
+| `home_route`, `resethash_route`, `signout_route` | AUTH |
+| `resetforgot_route` | FORGOT |
+
+A route token and a router path name the same route: `verf_link_route` is `verf-link`.
+A route outside the table is allowed, because the table guards the auth flow, not
+your app. Guarding in the browser decides what to show; the server must still refuse.
+
+**On connecting**, a tick later so listeners in the same script are ready, it does
+what `mvvLegit.init()` did: navigate to splash, restore the saved state, and after the
+splash delay land on home (AUTH), resethash (UNVERF, UNKYC), resetforgot (FORGOT) or
+sign-in (no session; `?route=` in the page URL can name another). A `do*` call during
+the splash cancels the landing.
+
+**While it is connected, `fetch` to `base` carries** `Authorization: Bearer <token>`,
+plus the original's `machvive` and `x-m5t-brand` headers. A 401 or 403 while signed
+in signs out. Removing the element restores `fetch`.
+
+The rules are also on `/conductor`, with no DOM: `LEGIT_STATES`, `LEGIT_ROUTES`,
+`isRouteAllowed(route, state)`, `routeToken`, `routePath`, `landingRoute` and
+`inScope`.
+
+**Migrating from `mvvLegit`:**
+- `setNavConroller(fn)` → listen for `neodigm-legit-navigate`. Several listeners can
+  watch, and any can `preventDefault()` to keep the visitor where they are.
+- `setOnState(fn)` → listen for `neodigm-legit-state`.
+- `init({ BASE })` → the `base` attribute. `MVV_SPLASH_DELAY` → `splash-delay`;
+  `MVV_SPLASH_2_SIGNIN: false` → `stay-on-splash`.
+- The session is plain JSON. Sessions saved by the original (LZString) are not read,
+  so each user signs in once after the switch.
+- The token now goes only to `base`'s origin. The original matched `BASE` anywhere in
+  the URL, so a URL that merely mentioned the API received the token.
+- `fetch(new Request(…))` and `fetch(new URL(…))` work. The original threw on both,
+  failing every fetch on the page.
+- A sign-in during the splash is no longer overwritten by the landing.
+- `getConf()` and `showTJO()` are gone. `showTJO` copied the token to the clipboard.
+
 ## What changed in the port
 
 | | Original | Here |
@@ -556,6 +640,7 @@ import in turn, and the `part` names it exposes for `::part()` styling:
 | `neodigm-icon` | theme, icons | glyph |
 | `neodigm-acticon` | theme, icons | icon |
 | `neodigm-conductor` | effects, motion, notify, theme | — |
+| `neodigm-legit` | legit | — |
 
 ActIcon renders `<neodigm-icon>`, so vendoring it means vendoring that file too.
 

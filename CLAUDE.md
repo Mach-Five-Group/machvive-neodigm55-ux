@@ -167,6 +167,11 @@ Do not "restore" any of these. Each was verified against
 | `neodigmUtils.shake` added a `shake__an` class with global keyframes | `el.animate(…, { composite: 'add' })` in the conductor | The keyframes replaced the element's own `transform`: a centred element jumped 31px while it shook (measured in Chrome). A class also cannot reach light DOM from a shadow root. |
 | `typeOn` started erasing a phrase while still typing its padding, and pinned `height` inline | type, hold, erase, in sequence; no inline height | The erase was timed from the text's length and raced the typing; the pinned height outlived the text it was measured for. Typed letters are `aria-hidden`, with the whole phrase in a visually hidden span. |
 | `countTo` moved by `round(diff / 16)` and snapped | true sixteenths | A difference under 8 moved 0 per step and jumped on the last; larger ones overshot. |
+| `mvvLegit`'s fetch wrapper gave the token to any URL containing `BASE` | `inScope()`: same origin, under `base`'s path | A substring match sent the bearer token to `https://anything/?x=<BASE>`. |
+| `mvvLegit` called `url.toUpperCase()` on fetch's first argument | `Request` and `URL` accepted | It threw for both, failing every fetch on the page while it was installed. |
+| `mvvLegit`'s session and route table LZString-compressed | plain JSON; the table plain data | Compression hid nothing from page scripts and needed a vendored library. Old sessions are deliberately not read; the user decided compatibility was not needed. |
+| `setNavConroller` / `setOnState`, one callback each | `neodigm-legit-navigate` (cancelable) and `neodigm-legit-state` events | Several listeners, and an app can veto a redirect (an invite landing) instead of special-casing it in the callback. |
+| The splash landing fired after a `doSignin` made during the splash | any `do*` cancels the landing | The landing set UNAUTH and navigated to sign-in, overwriting the sign-in. |
 | `// TODO test OS/UA motion mq` above `robinTheme` | `prefers-reduced-motion` honoured throughout | Suppressed motion still applies end state and still flashes the tab — that is information, not movement. |
 
 ## Testing
@@ -323,7 +328,7 @@ package does. Getting that one publish out cost three opaque failures:
 Ported so far: the conductor (with `neodigmUtils`' shake, countTo, typeOn and
 messageNotification, and `<neodigm-conductor>` to declare them), `<neodigm-toast>`, `<neodigm-marquee>`,
 `<neodigm-tulip>`, `<neodigm-sodapop>`, `<neodigm-poptart>`, `<neodigm-acticon>`
-(with `<neodigm-icon>`, which replaces the Material Symbols font). Built new, with no original to port: `<neodigm-buffet>`, a
+(with `<neodigm-icon>`, which replaces the Material Symbols font), `<neodigm-legit>` (`mvvLegit`). Built new, with no original to port: `<neodigm-buffet>`, a
 two-level menu that takes `m5t-primary-nav`'s metadata unchanged and themes as
 one instrument (per-item `theme` accents live inside and are not swept), and
 `<neodigm-side-dish>`, a panel over its container whose host theme colours only
@@ -345,6 +350,14 @@ methods call `effects.js` and `notify.js` in the conductor. Its subpath is
 `/conductor-element`, because `/conductor` is the headless module. Choreography
 attributes (`robin="8s"`) are the obvious next addition and belong on it, still
 calling the engine rather than holding timers of their own.
+
+**`<neodigm-legit>` keeps the original's eleven routes built in, on purpose.** That is
+what lets every SaaS app reuse the same self-serve auth flow without redesigning it;
+do not make the table configurable. It drives any router through its navigate event
+(Navigo in the client apps) and must not depend on a Carousel: routing through
+`neodigmCarousel.nav` was an early implementation. Its rules live headless in
+`src/conductor/legit.js`. `doUNVERF` setting UNAUTH and 401/403 signing out only
+from AUTH are design, not bugs.
 
 One decision deliberately deferred:
 

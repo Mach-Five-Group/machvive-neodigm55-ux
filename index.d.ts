@@ -16,4 +16,6 @@ export { NeodigmIcon, resetIconWarning } from './src/wc/neodigm-icon/neodigm-ico
 export { NeodigmActIcon, ACTICON_SIZES } from './src/wc/neodigm-acticon/neodigm-acticon.js';
 export type { ActIconSize } from './src/wc/neodigm-acticon/neodigm-acticon.js';
 export { NeodigmConductor } from './src/wc/neodigm-conductor/neodigm-conductor.js';
+export { NeodigmLegit } from './src/wc/neodigm-legit/neodigm-legit.js';
+export type { LegitNavigateDetail, LegitStateDetail } from './src/wc/neodigm-legit/neodigm-legit.js';
 export * from './src/conductor/index.js';
