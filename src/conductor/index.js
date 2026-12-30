@@ -38,3 +38,8 @@ export {
   LEGIT_STATES, LEGIT_ROUTES, LEGIT_DEFAULTS,
   stateName, isState, routeToken, routePath, isRouteAllowed, landingRoute, inScope
 } from './legit.js';
+
+export {
+  SOUND_PRESETS, SOUND_VOLUME, SOUND_LEVELS,
+  fromZzfx, voiceDuration, pitchCurve, gainCurve, shapeTable, playVoice
+} from './sound.js';

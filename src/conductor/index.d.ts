@@ -7,3 +7,4 @@ export * from './icons.js';
 export * from './effects.js';
 export * from './notify.js';
 export * from './legit.js';
+export * from './sound.js';

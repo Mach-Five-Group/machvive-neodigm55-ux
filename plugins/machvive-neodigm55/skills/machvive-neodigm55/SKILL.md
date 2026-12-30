@@ -1,6 +1,6 @@
 ---
 name: machvive-neodigm55
-description: Build pages with the Neodigm 55 UX web components (@machfivetechchicago/machvive-neodigm55-ux) — a page-level choreographer that sweeps colour across every themed element, plus toast, marquee, tooltip, menu, popup, panel, popover, icon and icon-button components, an auth-flow element, and effects (shake, countTo, typeOn, notify). Use this whenever the user mentions Neodigm, neodigm55, machvive UX, robinTheme, data-n55-theme, or any of the tags neodigm-toast, neodigm-marquee, neodigm-tulip, neodigm-buffet, neodigm-sodapop, neodigm-side-dish, neodigm-poptart, neodigm-icon, neodigm-acticon, neodigm-conductor or neodigm-legit, or wants an icon from icons.css or --n55-icon-*, or wants to shake an element, count a number up, type text on, or show a system notification the Neodigm way (neodigmUtils, data-n55-shake, data-n55-typeon), or wire self-serve sign-in, sign-up and route guards with mvvLegit (doSignin, doSignout, doUNVERF, isRouteAllowed, signin_route, home_route, Navigo) — even when they don't name the package. Also use when someone is porting the original Neodigm 55 IIFE library to web components, asking how to theme a page so attention moves across it, building a theme builder on CSS custom properties, or debugging why a component renders unthemed or why a colour sweep misses something.
+description: Build pages with the Neodigm 55 UX web components (@machfivetechchicago/machvive-neodigm55-ux) — a page-level choreographer that sweeps colour across every themed element, plus toast, marquee, tooltip, menu, popup, panel, popover, icon and icon-button components, an auth-flow element, a UI sound element, and effects (shake, countTo, typeOn, notify). Use this whenever the user mentions Neodigm, neodigm55, machvive UX, robinTheme, data-n55-theme, or any of the tags neodigm-toast, neodigm-marquee, neodigm-tulip, neodigm-buffet, neodigm-sodapop, neodigm-side-dish, neodigm-poptart, neodigm-icon, neodigm-acticon, neodigm-conductor, neodigm-legit or neodigm-wired4sound, or wants an icon from icons.css or --n55-icon-*, or wants to shake an element, count a number up, type text on, or show a system notification the Neodigm way (neodigmUtils, data-n55-shake, data-n55-typeon), or add UI sounds or haptics the Neodigm way (Wired4Sound, data-n55-wired4sound-click, ZzFX), or wire self-serve sign-in, sign-up and route guards with mvvLegit (doSignin, doSignout, doUNVERF, isRouteAllowed, signin_route, home_route, Navigo) — even when they don't name the package. Also use when someone is porting the original Neodigm 55 IIFE library to web components, asking how to theme a page so attention moves across it, building a theme builder on CSS custom properties, or debugging why a component renders unthemed or why a colour sweep misses something.
 ---
 
 # Neodigm 55 UX components
@@ -60,7 +60,7 @@ import { robinTheme, installTheme } from '@machfivetechchicago/machvive-neodigm5
 ```
 
 Subpaths: `/conductor`, `/conductor-element`, `/toast`, `/marquee`, `/tulip`, `/buffet`, `/side-dish`,
-`/sodapop`, `/poptart`, `/icon`, `/acticon`, `/legit`, and the stylesheet `/icons.css`.
+`/sodapop`, `/poptart`, `/icon`, `/acticon`, `/legit`, `/wired4sound`, and the stylesheet `/icons.css`.
 
 Importing a component registers its tag. There is nothing to call.
 
@@ -357,6 +357,34 @@ States: `UNKNOWN` 0, `UNAUTH` 1, `UNVERF` 2, `UNKYC` 3, `AUTH` 4, `FORGOT` 5.
   event; `init({BASE})` → the `base` attribute; `neodigmOptCustom.MVV_SPLASH_DELAY` →
   `splash-delay`, `MVV_SPLASH_2_SIGNIN: false` → `stay-on-splash`. `getConf` and
   `showTJO` are gone. Old LZString sessions are not read: users sign in once.
+
+### `<neodigm-wired4sound>` — synthetic UI sound and haptics
+
+The original's Wired4Sound. **While one is on the page, sound is on.** Import
+`/wired4sound`. Draws nothing.
+
+```html
+<neodigm-wired4sound volume="0.022"></neodigm-wired4sound>
+<button data-n55-wired4sound-click="13">Save</button>
+<a data-n55-wired4sound-hover="3">Pricing</a>        <!-- once per entry -->
+<button data-n55-wired4sound-click="vibrate">Buzz</button>
+```
+```js
+w4s.sound(13, { level: 'quiet' });   // preset 0–24; 'quiet'|'normal'|'loud' for this sound only
+w4s.sound([, , 537, .02, .02, .22, 1]); // a ZzFX array
+w4s.sound({ shape: 'square', frequency: 440, sustain: .1 }); // a voice
+w4s.vibrate([8, 32, 48]);            // Android only, in practice
+w4s.muted = true;                    // silent, still on the page
+```
+- Silent until the first click, tap or key (browsers require it); `sound()` returns
+  whether it played. A trigger themed `disabled` is silent.
+- Native Web Audio nodes, not ZzFX samples: the 25 sounds keep their numbers but sound
+  slightly different. One shared AudioContext per page, closed with the last element.
+- Headless on `/conductor`: `SOUND_PRESETS`, `fromZzfx`, `pitchCurve`, `gainCurve`,
+  `playVoice(ctx, voice, { gain })`.
+- Migrating: `neodigmWired4Sound.sound(n, "QUITE")` → `sound(n, { level: 'quiet' })`;
+  `pause()`/`play()` → `muted`; `setVolume` → `volume`. Other components do not
+  play sounds yet.
 
 ## Choreography
 

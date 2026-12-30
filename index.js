@@ -18,6 +18,7 @@ import { NeodigmIcon, resetIconWarning } from './src/wc/neodigm-icon/neodigm-ico
 import { NeodigmActIcon, ACTICON_SIZES } from './src/wc/neodigm-acticon/neodigm-acticon.js';
 import { NeodigmConductor } from './src/wc/neodigm-conductor/neodigm-conductor.js';
 import { NeodigmLegit } from './src/wc/neodigm-legit/neodigm-legit.js';
+import { NeodigmWired4Sound } from './src/wc/neodigm-wired4sound/neodigm-wired4sound.js';
 
 export { NeodigmToast, DEFAULT_DURATION };
 export { NeodigmMarquee, DEFAULT_SPEED, parseRuns, plainText };
@@ -30,6 +31,7 @@ export { NeodigmIcon, resetIconWarning };
 export { NeodigmActIcon, ACTICON_SIZES };
 export { NeodigmConductor };
 export { NeodigmLegit };
+export { NeodigmWired4Sound };
 export {
   THEMES, THEME_NAMES, OPT_OUT, THEME_ATTR, PULSE_ATTR,
   INK_DARK, INK_LIGHT, contrast, inkFor, WCAG_AA, legibleFor, NEUTRALS, SCHEME_ATTR,
@@ -41,5 +43,7 @@ export {
   shake, countTo, typeOn, typeOff, isTyping,
   SHAKE_KEYFRAMES, SHAKE_TIMING, COUNT_DEFAULTS, TYPE_DEFAULTS, TYPE_MODES, notify,
   LEGIT_STATES, LEGIT_ROUTES, LEGIT_DEFAULTS,
-  stateName, isState, routeToken, routePath, isRouteAllowed, landingRoute, inScope
+  stateName, isState, routeToken, routePath, isRouteAllowed, landingRoute, inScope,
+  SOUND_PRESETS, SOUND_VOLUME, SOUND_LEVELS,
+  fromZzfx, voiceDuration, pitchCurve, gainCurve, shapeTable, playVoice
 } from './src/conductor/index.js';

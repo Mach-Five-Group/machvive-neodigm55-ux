@@ -188,7 +188,7 @@ describe('the README\'s vendoring table', () => {
   // to carry and which ::part() names they can rely on.
   const rows = new Map(readFileSync(new URL('README.md', root), 'utf8')
     .split('\n')
-    .map((line) => /^\| `(neodigm-[a-z-]+)` \| ([^|]*) \| ([^|]*) \|$/.exec(line))
+    .map((line) => /^\| `(neodigm-[a-z0-9-]+)` \| ([^|]*) \| ([^|]*) \|$/.exec(line))
     .filter(Boolean)
     .map(([, tag, mods, parts]) => [tag, {
       modules: mods.split(',').map((m) => m.trim()).sort(),
@@ -227,7 +227,7 @@ describe('the README\'s vendoring table', () => {
     for (const file of components) {
       const tag = file.split('/')[2];
       const text = readFileSync(new URL(file, root), 'utf8');
-      for (const [, inner] of text.matchAll(/^import '\.\.\/(neodigm-[a-z-]+)\/\1\.js';/gm)) {
+      for (const [, inner] of text.matchAll(/^import '\.\.\/(neodigm-[a-z0-9-]+)\/\1\.js';/gm)) {
         for (const mod of rows.get(inner)?.modules ?? []) {
           assert.ok(rows.get(tag)?.modules.includes(mod), `${tag} renders ${inner}, which needs ${mod}`);
         }

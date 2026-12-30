@@ -172,6 +172,10 @@ Do not "restore" any of these. Each was verified against
 | `mvvLegit`'s session and route table LZString-compressed | plain JSON; the table plain data | Compression hid nothing from page scripts and needed a vendored library. Old sessions are deliberately not read; the user decided compatibility was not needed. |
 | `setNavConroller` / `setOnState`, one callback each | `neodigm-legit-navigate` (cancelable) and `neodigm-legit-state` events | Several listeners, and an app can veto a redirect (an invite landing) instead of special-casing it in the callback. |
 | The splash landing fired after a `doSignin` made during the splash | any `do*` cancels the landing | The landing set UNAUTH and navigated to sign-in, overwriting the sign-in. |
+| Wired4Sound rendered every sound sample by sample on the main thread with ZzFX Micro | native Web Audio nodes driven by pitch and gain curves from the same parameters | The user chose native nodes and accepted that the 25 sounds change slightly. ZzFX's bit crush is dropped. |
+| `sound(n, "QUITE")` divided the page-wide `zzfxV` for 128ms | `{ level }` scales that sound's own gain | Two quiet sounds inside 128ms compounded, and every other sound in the window came out quiet. |
+| `data-n55-wired4sound-hover` fired on every `mouseover` | only on entering the trigger | `mouseover` repeats for each child crossed, replaying the sound. |
+| An out-of-range sound index played sound 1 | warns once, plays nothing | A typo played the wrong sound silently. |
 | `// TODO test OS/UA motion mq` above `robinTheme` | `prefers-reduced-motion` honoured throughout | Suppressed motion still applies end state and still flashes the tab — that is information, not movement. |
 
 ## Testing
@@ -328,13 +332,13 @@ package does. Getting that one publish out cost three opaque failures:
 Ported so far: the conductor (with `neodigmUtils`' shake, countTo, typeOn and
 messageNotification, and `<neodigm-conductor>` to declare them), `<neodigm-toast>`, `<neodigm-marquee>`,
 `<neodigm-tulip>`, `<neodigm-sodapop>`, `<neodigm-poptart>`, `<neodigm-acticon>`
-(with `<neodigm-icon>`, which replaces the Material Symbols font), `<neodigm-legit>` (`mvvLegit`). Built new, with no original to port: `<neodigm-buffet>`, a
+(with `<neodigm-icon>`, which replaces the Material Symbols font), `<neodigm-legit>` (`mvvLegit`), `<neodigm-wired4sound>` (Wired4Sound; sound is on while one is on the page, by the user's decision). Built new, with no original to port: `<neodigm-buffet>`, a
 two-level menu that takes `m5t-primary-nav`'s metadata unchanged and themes as
 one instrument (per-item `theme` accents live inside and are not swept), and
 `<neodigm-side-dish>`, a panel over its container whose host theme colours only
 the X. The
 original has roughly a dozen more — Juicebar,
-Carousel, Enchanted CTA, Picnic, Claire, Wired4Sound.
+Carousel, Enchanted CTA, Picnic, Claire. The original's components played Wired4Sound cues of their own; the port's do not yet.
 
 Poptart is the second floating surface on `place()`. It needed an `align` option
 (`start`/`center`/`end`, default `center` so Tulip is unchanged), because the

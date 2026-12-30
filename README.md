@@ -609,6 +609,54 @@ The rules are also on `/conductor`, with no DOM: `LEGIT_STATES`, `LEGIT_ROUTES`,
 - A sign-in during the splash is no longer overwritten by the landing.
 - `getConf()` and `showTJO()` are gone. `showTJO` copied the token to the clipboard.
 
+## Sound: `<neodigm-wired4sound>`
+
+`<neodigm-wired4sound>` is the original's Wired4Sound: short synthetic UI sounds and
+haptics. **While one is on the page, sound is on**; take it off and nothing plays.
+It draws nothing.
+
+```html
+<neodigm-wired4sound></neodigm-wired4sound>
+
+<button data-n55-wired4sound-click="13">Save</button>        <!-- one of 25 sounds -->
+<a href="/pricing" data-n55-wired4sound-hover="3">Pricing</a>
+<button data-n55-wired4sound-click="vibrate">Buzz</button>   <!-- Android -->
+```
+
+```js
+const w4s = document.querySelector('neodigm-wired4sound');
+w4s.sound(13);                          // a preset, 0–24
+w4s.sound(7, { level: 'quiet' });       // 'quiet' | 'normal' | 'loud', this sound only
+w4s.sound([, , 537, .02, .02, .22, 1]); // any ZzFX parameter array
+w4s.vibrate([8, 32, 48]);
+w4s.muted = true;                       // stays on the page, silent
+```
+
+| Attribute | Meaning |
+| --- | --- |
+| `volume` | Master volume. Default 0.022, the original's `W4S_VOLUME` |
+| `muted` | Silent while set |
+
+Nothing plays until the visitor has clicked, tapped or pressed a key: browsers refuse
+audio before that. A trigger themed `disabled` is silent. Hover plays once each time
+the pointer enters the trigger.
+
+The sounds are made by native Web Audio nodes (an oscillator, or noise through a
+band-pass filter) on the audio thread. The voice maths is on `/conductor` with no
+DOM: `SOUND_PRESETS`, `fromZzfx`, `pitchCurve`, `gainCurve` and `playVoice(ctx, voice)`.
+
+**Migrating from Wired4Sound:**
+- **The 25 sounds keep their numbers but sound a little different.** The original
+  computed each one sample by sample on the main thread with ZzFX; the native nodes
+  approximate ZzFX's noise and shapes, and its bit crush is dropped.
+- `neodigmWired4Sound.sound(n, "QUITE")` → `sound(n, { level: 'quiet' })`. The level
+  now changes that sound only: the original changed the page's volume for 128ms, so
+  two quiet sounds compounded and anything else in that window came out quiet too.
+- `pause()` / `play()` → `muted`. `setVolume(v)` → `volume`.
+- An unknown sound warns and plays nothing; the original played sound 1.
+- Hover no longer replays for every child the pointer crosses.
+- The other components do not play sounds of their own yet.
+
 ## What changed in the port
 
 | | Original | Here |
@@ -641,6 +689,7 @@ import in turn, and the `part` names it exposes for `::part()` styling:
 | `neodigm-acticon` | theme, icons | icon |
 | `neodigm-conductor` | effects, motion, notify, theme | — |
 | `neodigm-legit` | legit | — |
+| `neodigm-wired4sound` | sound, theme | — |
 
 ActIcon renders `<neodigm-icon>`, so vendoring it means vendoring that file too.
 
