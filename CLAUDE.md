@@ -340,7 +340,10 @@ the X, and `<neodigm-demo-gate>`, a time-limited key gate for demos (LOCKED, OPE
 and ADMIN on `?admin=true`; key rules headless in `src/conductor/gate.js`). The
 gate's key separator is U+2063 INVISIBLE SEPARATOR, and it must stay written as the
 escape `'\u2063'`: the control-character guard caught it pasted literally while
-the gate was being written. It is a demo gate, not access control, and its docs say so. The
+the gate was being written. **It is a sales tool, not security:** salespeople
+use it to demo unreleased software on video calls, and its users own what they demo.
+It is deliberately not secure. Don't write security caveats into its docs, skill or
+comments: a 0.4.0 page that did was rewritten as completely off tone. The
 original has roughly a dozen more — Juicebar,
 Carousel, Enchanted CTA, Picnic, Claire. The original's components played Wired4Sound cues of their own. Toast and SodaPop
 do again, through `cue()` in the conductor: a cancelable `neodigm-wired4sound-cue`

@@ -1,5 +1,6 @@
 /**
- * `<neodigm-demo-gate>` — keeps a demo behind a time-limited key.
+ * `<neodigm-demo-gate>` — keeps a demo behind a time-limited key, so a
+ * salesperson can open unreleased software on a call.
  *
  * ```html
  * <neodigm-demo-gate data-n55-theme="brand"></neodigm-demo-gate>
@@ -17,9 +18,7 @@
  *
  * A key is two epoch timestamps and a checksum, joined by an invisible
  * separator; the rules are headless in the conductor (`makeGateKey`,
- * `checkGateKey`). **This is a gate for a demo, not access control**: the
- * page is in the browser behind the scrim, and anyone who reads this file can
- * mint a key.
+ * `checkGateKey`), so a script can make keys too.
  *
  * The host's `data-n55-theme` colours the OK buttons.
  */

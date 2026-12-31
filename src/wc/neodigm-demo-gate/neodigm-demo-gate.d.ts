@@ -16,8 +16,8 @@ export interface DemoGateKeyDetail {
 /**
  * Keeps a demo behind a time-limited key. LOCKED shows a black scrim and a key
  * modal; OPENED removes them; ADMIN (`?admin=true`) generates keys. Dispatches
- * `neodigm-demo-gate-state` and, in ADMIN, `neodigm-demo-gate-key`. A gate for
- * a demo, not access control.
+ * `neodigm-demo-gate-state` and, in ADMIN, `neodigm-demo-gate-key`. For
+ * salespeople demoing unreleased software on a call.
  */
 export class NeodigmDemoGate extends HTMLElement {
   readonly state: GateState;

@@ -7,9 +7,8 @@
  *
  *   1767225600 · 1767830400 · 000      (the dots stand for the separator)
  *
- * The checksum is the three least significant digits of From + To. It catches
- * a mistyped key; it is not a secret, and a gate built on it keeps out a
- * casual visitor, not someone who reads the page's source.
+ * The checksum is the three least significant digits of From + To, so a
+ * mistyped key is refused rather than opening the wrong window.
  */
 
 /** The three states a gate can be in. */

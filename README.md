@@ -678,8 +678,9 @@ Your own component asks for sounds the same way, with no import of this element:
 
 ## Demo gate: `<neodigm-demo-gate>`
 
-Keeps a demo or prototype behind a key that works for a set window of time. New, with
-no original.
+Lets salespeople show software that isn't released yet. On a video call, the demo opens
+to a black screen until a key is entered, and each key works for a window of time you
+choose, such as the length of the call. New, with no original.
 
 ```html
 <neodigm-demo-gate data-n55-theme="brand"></neodigm-demo-gate>
@@ -709,9 +710,8 @@ checkGateKey(key);   // 'valid' | 'malformed' | 'early' | 'expired'
 Methods: `unlock(key)`, `lock()` (forgets the key) and `generatedKey`. Events:
 `neodigm-demo-gate-state` `{ state }` and `neodigm-demo-gate-key` `{ key, from, to }`.
 
-> **This is a demo gate, not access control.** The page is in the browser behind the
-> scrim, anyone can add `?admin=true`, and the checksum catches typos rather than being
-> a secret. Never put anything behind it that a visitor must not see.
+The sales flow is on the wiki's
+[Demo Gate](https://github.com/Mach-Five-Group/machvive-neodigm55-ux/wiki/Demo-Gate) page.
 
 ## What changed in the port
 
