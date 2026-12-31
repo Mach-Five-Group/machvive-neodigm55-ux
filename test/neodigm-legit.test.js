@@ -3,6 +3,15 @@ import assert from 'node:assert/strict';
 import '../src/wc/neodigm-legit/neodigm-legit.js';
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+/**
+ * Waits until the log holds `goes` navigations: the splash, then the landing.
+ * Polled rather than slept, because a fixed wait for a 5ms splash timer
+ * failed under a loaded parallel run.
+ */
+async function landed(log, goes = 2) {
+  const until = Date.now() + 2000;
+  while (log.filter((l) => l.startsWith('go ')).length < goes && Date.now() < until) await tick(5);
+}
 const BASE = 'https://api.example.com';
 const storage = () => window.localStorage;
 
@@ -64,7 +73,7 @@ describe('<neodigm-legit>', () => {
     await tick();
     assert.deepEqual(log, ['state 0 UNKNOWN', 'go splash_route splash']);
     assert.equal(el.getAttribute('state'), 'UNKNOWN');
-    await tick(20);
+    await landed(log);
     assert.deepEqual(log.slice(2), ['state 1 UNAUTH', 'go signin_route signin']);
     assert.equal(el.state, 1);
     assert.equal(el.stateName, 'UNAUTH');
@@ -76,7 +85,7 @@ describe('<neodigm-legit>', () => {
     const { el, log } = mount();
     await tick();
     assert.deepEqual(log, ['state 0 UNKNOWN', 'go splash_route splash', 'state 4 AUTH']);
-    await tick(20);
+    await landed(log);
     assert.deepEqual(log.slice(3), ['go home_route home']);
     assert.equal(el.state, 4);
   });
@@ -85,13 +94,13 @@ describe('<neodigm-legit>', () => {
     const { log } = mount(`base="${BASE}" splash-delay="60"`);
     await tick(30);
     assert.equal(log.length, 2, 'still on splash');
-    await tick(60);
+    await landed(log);
     assert.equal(log.at(-1), 'go signin_route signin');
   });
 
   test('stay-on-splash keeps a visitor with no session on splash', async () => {
     const { log } = mount(`base="${BASE}" splash-delay="1" stay-on-splash`);
-    await tick(20);
+    await landed(log);
     assert.equal(log.at(-1), 'go splash_route splash');
     assert.equal(log.at(-2), 'state 1 UNAUTH');
   });
@@ -99,18 +108,18 @@ describe('<neodigm-legit>', () => {
   test('?route= picks the landing', async () => {
     window.history.replaceState(null, '', '/?route=signup');
     const { log } = mount();
-    await tick(20);
+    await landed(log);
     assert.equal(log.at(-1), 'go signup_route signup');
   });
 
   test('a broken saved session counts as none', async () => {
     storage().setItem('mvv', 'ᭃ㰱 not json');
     const { log } = mount();
-    await tick(20);
+    await landed(log);
     assert.equal(log.at(-1), 'go signin_route signin');
     save({ state: 9, token: 'x' });
     const second = mount();
-    await tick(20);
+    await landed(second.log);
     assert.equal(second.log.at(-1), 'go signin_route signin', 'an unknown state too');
     assert.equal(second.el.state, 1, 'and it is UNAUTH, not the unknown code');
     assert.ok(!second.log.some((l) => l.startsWith('state 9')));
@@ -195,10 +204,10 @@ describe('<neodigm-legit>', () => {
   });
 
   test('isRouteAllowed checks the current state against the built-in table', async () => {
-    const { el } = mount();
+    const { el, log } = mount();
     assert.equal(el.isRouteAllowed('splash'), true, 'UNKNOWN before the start-up');
     assert.equal(el.isRouteAllowed('signin'), false);
-    await tick(20);
+    await landed(log);
     assert.equal(el.isRouteAllowed('signin'), true);
     assert.equal(el.isRouteAllowed('#/home'), false);
     el.doSignin('jwt');
@@ -241,7 +250,7 @@ describe('<neodigm-legit>', () => {
     await tick(30);
     assert.equal(log.length, 2, 'never landed');
     document.body.append(el);
-    await tick(30);
+    await landed(log);
     assert.deepEqual(log.slice(2), ['state 1 UNAUTH', 'go signin_route signin'], 'reconnecting finishes the landing, without a second splash');
   });
 });

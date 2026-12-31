@@ -18,6 +18,7 @@ import { NeodigmIcon, resetIconWarning } from './src/wc/neodigm-icon/neodigm-ico
 import { NeodigmActIcon, ACTICON_SIZES } from './src/wc/neodigm-acticon/neodigm-acticon.js';
 import { NeodigmConductor } from './src/wc/neodigm-conductor/neodigm-conductor.js';
 import { NeodigmLegit } from './src/wc/neodigm-legit/neodigm-legit.js';
+import { NeodigmDemoGate } from './src/wc/neodigm-demo-gate/neodigm-demo-gate.js';
 import { NeodigmWired4Sound } from './src/wc/neodigm-wired4sound/neodigm-wired4sound.js';
 
 export { NeodigmToast, DEFAULT_DURATION };
@@ -31,6 +32,7 @@ export { NeodigmIcon, resetIconWarning };
 export { NeodigmActIcon, ACTICON_SIZES };
 export { NeodigmConductor };
 export { NeodigmLegit };
+export { NeodigmDemoGate };
 export { NeodigmWired4Sound };
 export {
   THEMES, THEME_NAMES, OPT_OUT, THEME_ATTR, PULSE_ATTR,
@@ -45,5 +47,6 @@ export {
   LEGIT_STATES, LEGIT_ROUTES, LEGIT_DEFAULTS,
   stateName, isState, routeToken, routePath, isRouteAllowed, landingRoute, inScope,
   SOUND_PRESETS, SOUND_VOLUME, SOUND_LEVELS,
-  fromZzfx, voiceDuration, pitchCurve, gainCurve, shapeTable, playVoice
+  fromZzfx, voiceDuration, pitchCurve, gainCurve, shapeTable, playVoice, CUE_EVENT, cue,
+  GATE_STATES, GATE_SEPARATOR, gateChecksum, makeGateKey, readGateKey, checkGateKey
 } from './src/conductor/index.js';

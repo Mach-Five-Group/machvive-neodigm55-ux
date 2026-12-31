@@ -645,6 +645,25 @@ The sounds are made by native Web Audio nodes (an oscillator, or noise through a
 band-pass filter) on the audio thread. The voice maths is on `/conductor` with no
 DOM: `SOUND_PRESETS`, `fromZzfx`, `pitchCurve`, `gainCurve` and `playVoice(ctx, voice)`.
 
+**Components play the original's sounds through it.** A toast plays sound 1 as each
+message shows. A SodaPop plays 7 on open, 3 on close and 13 when it shakes, including a
+modal refusing to close. All play quietly, with the original's vibrations. Each one is a
+`neodigm-wired4sound-cue` event from the component (bubbling, composed, cancelable,
+`detail: { sound, level, vibrate }`), and this element plays it. With no
+`<neodigm-wired4sound>` on the page, nothing plays. A component themed `disabled` is
+silent, and cancelling the event silences one cue or replaces it:
+
+```js
+document.addEventListener('neodigm-wired4sound-cue', (e) => {
+  if (e.target.localName !== 'neodigm-toast') return;
+  e.preventDefault();                       // no sound 1 for toasts…
+  w4s.sound(8, { level: 'quiet' });         // …this instead
+});
+```
+
+Your own component asks for sounds the same way, with no import of this element:
+`cue(this, 7, { level: 'quiet', vibrate: [16, 8] })` from `/conductor`.
+
 **Migrating from Wired4Sound:**
 - **The 25 sounds keep their numbers but sound a little different.** The original
   computed each one sample by sample on the main thread with ZzFX; the native nodes
@@ -655,7 +674,44 @@ DOM: `SOUND_PRESETS`, `fromZzfx`, `pitchCurve`, `gainCurve` and `playVoice(ctx, 
 - `pause()` / `play()` → `muted`. `setVolume(v)` → `volume`.
 - An unknown sound warns and plays nothing; the original played sound 1.
 - Hover no longer replays for every child the pointer crosses.
-- The other components do not play sounds of their own yet.
+- Toast and SodaPop play their original sounds again; other components do not yet.
+
+## Demo gate: `<neodigm-demo-gate>`
+
+Keeps a demo or prototype behind a key that works for a set window of time. New, with
+no original.
+
+```html
+<neodigm-demo-gate data-n55-theme="brand"></neodigm-demo-gate>
+```
+
+| State | When | Shows |
+| --- | --- | --- |
+| `LOCKED` | the default | a black scrim over the viewport and a modal asking for a key; the context menu is disabled |
+| `OPENED` | a valid key was entered | nothing |
+| `ADMIN` | the URL has `?admin=true` | the same scrim, with From and To date-time pickers that generate a key |
+
+An accepted key is remembered in localStorage (`storage-key`, default `n55-demo-gate`),
+so a reload stays open until the key's To time, when the gate locks again. Escape does
+not dismiss the modal.
+
+**The key** is From and To as epoch seconds and a three-digit checksum, the last three
+digits of their sum, joined by U+2063 INVISIBLE SEPARATOR. ADMIN's Copy button copies it
+whole. A key whose separators were stripped on the way, or retyped with spaces, still
+works. The rules are on `/conductor` with no DOM, so a script can mint keys:
+
+```js
+import { makeGateKey, checkGateKey } from '@machfivetechchicago/machvive-neodigm55-ux/conductor';
+const key = makeGateKey(new Date('2027-03-01T09:00'), new Date('2027-03-08T17:00'));
+checkGateKey(key);   // 'valid' | 'malformed' | 'early' | 'expired'
+```
+
+Methods: `unlock(key)`, `lock()` (forgets the key) and `generatedKey`. Events:
+`neodigm-demo-gate-state` `{ state }` and `neodigm-demo-gate-key` `{ key, from, to }`.
+
+> **This is a demo gate, not access control.** The page is in the browser behind the
+> scrim, anyone can add `?admin=true`, and the checksum catches typos rather than being
+> a secret. Never put anything behind it that a visitor must not see.
 
 ## What changed in the port
 
@@ -664,7 +720,7 @@ DOM: `SOUND_PRESETS`, `fromZzfx`, `pitchCurve`, `gainCurve` and `playVoice(ctx, 
 | Markup | required `<div id="js-snackbar__id">` on the page | the element renders its own |
 | Styling | global `.snackbar__cont--*` classes | scoped to a shadow root |
 | Theme | hex values in a JS object | CSS custom properties |
-| Sound, haptics, GTM | always on, via four other modules | opt-in, none wired by default |
+| Sound, haptics, GTM | always on, via four other modules | sound and haptics only while a `<neodigm-wired4sound>` is on the page; GTM not wired |
 | Reduced motion | a `// TODO` above `robinTheme` | respected; the sweep is suppressed, the signal is not |
 | Sweep timing | each element held the colour for `index × 56ms`, so the first never visibly changed | constant `hold`, so the wave keeps its shape |
 | Message text | `innerHTML` | text nodes |
@@ -678,18 +734,19 @@ import in turn, and the `part` names it exposes for `::part()` styling:
 
 | Component | Conductor modules at runtime | Parts |
 | --- | --- | --- |
-| `neodigm-toast` | theme, motion, choreography | message |
+| `neodigm-toast` | theme, motion, choreography, cue | message |
 | `neodigm-marquee` | theme, motion | view |
 | `neodigm-tulip` | theme, anchor | marquee, message |
 | `neodigm-buffet` | theme | primary, secondary |
 | `neodigm-side-dish` | theme, motion | body, close, header, panel, scrim |
-| `neodigm-sodapop` | theme, motion | close, popup, scrim |
+| `neodigm-sodapop` | theme, motion, cue | close, popup, scrim |
 | `neodigm-poptart` | theme, anchor, motion | popup |
 | `neodigm-icon` | theme, icons | glyph |
 | `neodigm-acticon` | theme, icons | icon |
 | `neodigm-conductor` | effects, motion, notify, theme | — |
 | `neodigm-legit` | legit | — |
-| `neodigm-wired4sound` | sound, theme | — |
+| `neodigm-wired4sound` | sound, cue, theme | — |
+| `neodigm-demo-gate` | effects, gate, motion, theme | admin, copy, input, lock, message, modal, ok, result |
 
 ActIcon renders `<neodigm-icon>`, so vendoring it means vendoring that file too.
 

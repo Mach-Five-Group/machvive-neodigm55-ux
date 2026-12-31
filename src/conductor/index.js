@@ -43,3 +43,9 @@ export {
   SOUND_PRESETS, SOUND_VOLUME, SOUND_LEVELS,
   fromZzfx, voiceDuration, pitchCurve, gainCurve, shapeTable, playVoice
 } from './sound.js';
+
+export { CUE_EVENT, cue } from './cue.js';
+
+export {
+  GATE_STATES, GATE_SEPARATOR, gateChecksum, makeGateKey, readGateKey, checkGateKey
+} from './gate.js';

@@ -81,6 +81,10 @@
       "types": "./src/wc/neodigm-legit/neodigm-legit.d.ts",
       "default": "./src/wc/neodigm-legit/neodigm-legit.js"
     },
+    "./demo-gate": {
+      "types": "./src/wc/neodigm-demo-gate/neodigm-demo-gate.d.ts",
+      "default": "./src/wc/neodigm-demo-gate/neodigm-demo-gate.js"
+    },
     "./wired4sound": {
       "types": "./src/wc/neodigm-wired4sound/neodigm-wired4sound.d.ts",
       "default": "./src/wc/neodigm-wired4sound/neodigm-wired4sound.js"

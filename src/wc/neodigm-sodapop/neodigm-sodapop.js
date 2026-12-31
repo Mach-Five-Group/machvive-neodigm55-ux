@@ -39,7 +39,9 @@
  *   `ndsp__size--undefined` and a full-width popup.
  * - **Light and dark come from the inherited `color-scheme`**, and a template
  *   can pin its popup with `data-n55-scheme`, replacing `data-n55-ampm-theme`.
- * - **Sound, haptics and analytics are not wired in.** Listen for the events.
+ * - **Sound and haptics are cues**, played only while a `<neodigm-wired4sound>`
+ *   is on the page: sound 7 on open, 3 on close and 13 on a shake, all quiet,
+ *   as in the original. Analytics are not wired in; listen for the events.
  *
  * `setOnBeforeUserExit` moved to the conductor as `onExitIntent`: it is a page
  * signal, not a popup behaviour. Locking page scroll was a global option; a page that wants it writes
@@ -47,6 +49,7 @@
  */
 import { THEMES, THEME_ATTR, OPT_OUT, SCHEME_ATTR, paletteReaches } from '../../conductor/theme.js';
 import { motionAllowed } from '../../conductor/motion.js';
+import { cue } from '../../conductor/cue.js';
 
 const SIZES = new Set(['xsmall', 'small', 'medium', 'large']);
 const TRANSITIONS = new Set(['slide-right']);
@@ -294,6 +297,7 @@ export class NeodigmSodaPop extends HTMLElement {
     paletteReaches(this);
     this.shadowRoot.querySelector('.pop').focus({ preventScroll: true });
     if (popup.fullscreen) this.#enterFullscreen();
+    cue(this, 7, { level: 'quiet', vibrate: [16, 8] });
     this.#announce('opened', { id, popup }, false);
     return this;
   }
@@ -312,7 +316,9 @@ export class NeodigmSodaPop extends HTMLElement {
     this.removeAttribute('open');
     if (this.#fullscreen) this.#exitFullscreen();
     this.#id = null;
+    // A replacement is one popup giving way to the next: only the open sounds.
     if (reason === 'replace') return true;
+    cue(this, 3, { level: 'quiet', vibrate: [8, 16] });
 
     // Content leaves once the surface has, so nothing inside it — a marquee,
     // a video — keeps running behind a closed popup. show() cancels this.
@@ -324,12 +330,15 @@ export class NeodigmSodaPop extends HTMLElement {
 
   /**
    * Shakes the popup showing, which is also what a modal one does when
-   * someone tries to dismiss it. Nothing happens when motion is suppressed.
+   * someone tries to dismiss it. With motion suppressed it does not move, but
+   * its cue still sounds: a refused dismissal is information, not movement.
    * @returns {this}
    */
   shake() {
+    if (!this.open) return this;
+    cue(this, 13, { level: 'quiet', vibrate: [48, 32, 8] });
     const pop = this.shadowRoot?.querySelector('.pop');
-    if (!this.open || !pop || !motionAllowed()) return this;
+    if (!pop || !motionAllowed()) return this;
     pop.classList.remove('shake');
     void pop.offsetWidth;       // restart the animation if it is mid-shake
     pop.classList.add('shake');

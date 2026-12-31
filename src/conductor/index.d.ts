@@ -8,3 +8,5 @@ export * from './effects.js';
 export * from './notify.js';
 export * from './legit.js';
 export * from './sound.js';
+export * from './cue.js';
+export * from './gate.js';

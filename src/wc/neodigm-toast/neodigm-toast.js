@@ -24,6 +24,7 @@
 import { THEMES, THEME_ATTR, OPT_OUT, paletteReaches } from '../../conductor/theme.js';
 import { motionAllowed } from '../../conductor/motion.js';
 import { flashTitle } from '../../conductor/choreography.js';
+import { cue } from '../../conductor/cue.js';
 
 /** The original's default, kept so an existing page's timing does not shift. */
 export const DEFAULT_DURATION = 5200;
@@ -238,6 +239,9 @@ export class NeodigmToast extends HTMLElement {
     if (entry.theme) this.setAttribute(THEME_ATTR, entry.theme);
     this.setAttribute('open', '');
     paletteReaches(this);
+    // The original's cue: sound 1, quiet, and a buzz. Played only while a
+    // <neodigm-wired4sound> is on the page.
+    cue(this, 1, { level: 'quiet', vibrate: [48, 56] });
     this.dispatchEvent(new CustomEvent('neodigm-toast-show', {
       bubbles: true, composed: true, detail: { ...entry }
     }));

@@ -18,6 +18,8 @@ export type { ActIconSize } from './src/wc/neodigm-acticon/neodigm-acticon.js';
 export { NeodigmConductor } from './src/wc/neodigm-conductor/neodigm-conductor.js';
 export { NeodigmLegit } from './src/wc/neodigm-legit/neodigm-legit.js';
 export type { LegitNavigateDetail, LegitStateDetail } from './src/wc/neodigm-legit/neodigm-legit.js';
+export { NeodigmDemoGate } from './src/wc/neodigm-demo-gate/neodigm-demo-gate.js';
+export type { DemoGateStateDetail, DemoGateKeyDetail } from './src/wc/neodigm-demo-gate/neodigm-demo-gate.js';
 export { NeodigmWired4Sound } from './src/wc/neodigm-wired4sound/neodigm-wired4sound.js';
 export type { SoundLevel } from './src/wc/neodigm-wired4sound/neodigm-wired4sound.js';
 export * from './src/conductor/index.js';

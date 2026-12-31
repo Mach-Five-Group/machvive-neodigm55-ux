@@ -334,11 +334,20 @@ messageNotification, and `<neodigm-conductor>` to declare them), `<neodigm-toast
 `<neodigm-tulip>`, `<neodigm-sodapop>`, `<neodigm-poptart>`, `<neodigm-acticon>`
 (with `<neodigm-icon>`, which replaces the Material Symbols font), `<neodigm-legit>` (`mvvLegit`), `<neodigm-wired4sound>` (Wired4Sound; sound is on while one is on the page, by the user's decision). Built new, with no original to port: `<neodigm-buffet>`, a
 two-level menu that takes `m5t-primary-nav`'s metadata unchanged and themes as
-one instrument (per-item `theme` accents live inside and are not swept), and
+one instrument (per-item `theme` accents live inside and are not swept), 
 `<neodigm-side-dish>`, a panel over its container whose host theme colours only
-the X. The
+the X, and `<neodigm-demo-gate>`, a time-limited key gate for demos (LOCKED, OPENED,
+and ADMIN on `?admin=true`; key rules headless in `src/conductor/gate.js`). The
+gate's key separator is U+2063 INVISIBLE SEPARATOR, and it must stay written as the
+escape `'\u2063'`: the control-character guard caught it pasted literally while
+the gate was being written. It is a demo gate, not access control, and its docs say so. The
 original has roughly a dozen more — Juicebar,
-Carousel, Enchanted CTA, Picnic, Claire. The original's components played Wired4Sound cues of their own; the port's do not yet.
+Carousel, Enchanted CTA, Picnic, Claire. The original's components played Wired4Sound cues of their own. Toast and SodaPop
+do again, through `cue()` in the conductor: a cancelable `neodigm-wired4sound-cue`
+event that `<neodigm-wired4sound>` plays from the window, so a component never imports
+the sound element and plays nothing when none is on the page. Wire the rest the same
+way, with the sound numbers the original used. SodaPop's shake cue sounds even with
+motion suppressed: a refused dismissal is information, not movement.
 
 Poptart is the second floating surface on `place()`. It needed an `align` option
 (`start`/`center`/`end`, default `center` so Tulip is unchanged), because the

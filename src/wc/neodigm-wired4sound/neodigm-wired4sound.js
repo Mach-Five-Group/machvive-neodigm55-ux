@@ -29,9 +29,14 @@
  * - **Hover plays once per entry.** The original fired again for every child
  *   the pointer crossed.
  * - **An unknown sound warns and plays nothing.** The original played sound 1.
+ *
+ * Components ask for their own sounds with a `neodigm-wired4sound-cue` event
+ * (see `cue()` in the conductor): a toast as it shows, a SodaPop as it opens,
+ * closes and shakes. This element plays them; cancel the event to silence one.
  */
 import { THEME_ATTR, OPT_OUT } from '../../conductor/theme.js';
 import { SOUND_PRESETS, SOUND_VOLUME, SOUND_LEVELS, fromZzfx, playVoice } from '../../conductor/sound.js';
+import { CUE_EVENT } from '../../conductor/cue.js';
 
 const CLICK = 'data-n55-wired4sound-click';
 const HOVER = 'data-n55-wired4sound-hover';
@@ -57,9 +62,14 @@ function activated(entry) {
   return ua ? ua.hasBeenActive : entry.gestured;
 }
 
+/** The first connected element that is not muted, which plays for the page. */
+function playerOf(entry) {
+  return [...entry.elements].find((el) => !el.muted) ?? null;
+}
+
 function play(trigger, attr, entry) {
   const value = trigger.getAttribute(attr).trim();
-  const player = [...entry.elements].find((el) => !el.muted) ?? null;
+  const player = playerOf(entry);
   if (!player) return;
   if (value === 'vibrate') player.vibrate();
   else player.sound(value);
@@ -83,11 +93,23 @@ function wire(doc, el) {
     if (!trigger || (ev.relatedTarget && trigger.contains(ev.relatedTarget))) return;
     play(trigger, HOVER, entry);
   };
+  // A component's cue. Heard on the window, the end of the bubble path, so a
+  // listener anywhere on the page can cancel it first.
+  const onCue = (ev) => {
+    const player = playerOf(entry);
+    if (ev.defaultPrevented || !player || ev.target?.getAttribute?.(THEME_ATTR) === OPT_OUT) return;
+    const { sound, level, vibrate } = ev.detail ?? {};
+    if (sound !== undefined && sound !== null) player.sound(sound, { level });
+    if (vibrate !== undefined) player.vibrate(vibrate);
+  };
+  const win = doc.defaultView;
   doc.addEventListener('pointerdown', onGesture, true);
   doc.addEventListener('keydown', onGesture, true);
   doc.addEventListener('click', onClick);
   doc.addEventListener('mouseover', onHover);
+  win?.addEventListener(CUE_EVENT, onCue);
   entry.off = () => {
+    win?.removeEventListener(CUE_EVENT, onCue);
     doc.removeEventListener('pointerdown', onGesture, true);
     doc.removeEventListener('keydown', onGesture, true);
     doc.removeEventListener('click', onClick);

@@ -1,6 +1,6 @@
 ---
 name: machvive-neodigm55
-description: Build pages with the Neodigm 55 UX web components (@machfivetechchicago/machvive-neodigm55-ux) — a page-level choreographer that sweeps colour across every themed element, plus toast, marquee, tooltip, menu, popup, panel, popover, icon and icon-button components, an auth-flow element, a UI sound element, and effects (shake, countTo, typeOn, notify). Use this whenever the user mentions Neodigm, neodigm55, machvive UX, robinTheme, data-n55-theme, or any of the tags neodigm-toast, neodigm-marquee, neodigm-tulip, neodigm-buffet, neodigm-sodapop, neodigm-side-dish, neodigm-poptart, neodigm-icon, neodigm-acticon, neodigm-conductor, neodigm-legit or neodigm-wired4sound, or wants an icon from icons.css or --n55-icon-*, or wants to shake an element, count a number up, type text on, or show a system notification the Neodigm way (neodigmUtils, data-n55-shake, data-n55-typeon), or add UI sounds or haptics the Neodigm way (Wired4Sound, data-n55-wired4sound-click, ZzFX), or wire self-serve sign-in, sign-up and route guards with mvvLegit (doSignin, doSignout, doUNVERF, isRouteAllowed, signin_route, home_route, Navigo) — even when they don't name the package. Also use when someone is porting the original Neodigm 55 IIFE library to web components, asking how to theme a page so attention moves across it, building a theme builder on CSS custom properties, or debugging why a component renders unthemed or why a colour sweep misses something.
+description: Build pages with the Neodigm 55 UX web components (@machfivetechchicago/machvive-neodigm55-ux) — a page-level choreographer that sweeps colour across every themed element, plus toast, marquee, tooltip, menu, popup, panel, popover, icon and icon-button components, an auth-flow element, a UI sound element, a demo key gate, and effects (shake, countTo, typeOn, notify). Use this whenever the user mentions Neodigm, neodigm55, machvive UX, robinTheme, data-n55-theme, or any of the tags neodigm-toast, neodigm-marquee, neodigm-tulip, neodigm-buffet, neodigm-sodapop, neodigm-side-dish, neodigm-poptart, neodigm-icon, neodigm-acticon, neodigm-conductor, neodigm-legit, neodigm-wired4sound or neodigm-demo-gate, or wants an icon from icons.css or --n55-icon-*, or wants to shake an element, count a number up, type text on, or show a system notification the Neodigm way (neodigmUtils, data-n55-shake, data-n55-typeon), or add UI sounds or haptics the Neodigm way (Wired4Sound, data-n55-wired4sound-click, ZzFX), or wire self-serve sign-in, sign-up and route guards with mvvLegit (doSignin, doSignout, doUNVERF, isRouteAllowed, signin_route, home_route, Navigo), or lock a demo or prototype behind a time-limited access key (demo gate, demo key, admin=true) — even when they don't name the package. Also use when someone is porting the original Neodigm 55 IIFE library to web components, asking how to theme a page so attention moves across it, building a theme builder on CSS custom properties, or debugging why a component renders unthemed or why a colour sweep misses something.
 ---
 
 # Neodigm 55 UX components
@@ -60,7 +60,7 @@ import { robinTheme, installTheme } from '@machfivetechchicago/machvive-neodigm5
 ```
 
 Subpaths: `/conductor`, `/conductor-element`, `/toast`, `/marquee`, `/tulip`, `/buffet`, `/side-dish`,
-`/sodapop`, `/poptart`, `/icon`, `/acticon`, `/legit`, `/wired4sound`, and the stylesheet `/icons.css`.
+`/sodapop`, `/poptart`, `/icon`, `/acticon`, `/legit`, `/wired4sound`, `/demo-gate`, and the stylesheet `/icons.css`.
 
 Importing a component registers its tag. There is nothing to call.
 
@@ -382,9 +382,47 @@ w4s.muted = true;                    // silent, still on the page
   slightly different. One shared AudioContext per page, closed with the last element.
 - Headless on `/conductor`: `SOUND_PRESETS`, `fromZzfx`, `pitchCurve`, `gainCurve`,
   `playVoice(ctx, voice, { gain })`.
+- **Toast and SodaPop play their own sounds while one is on the page:** a toast plays 1
+  as each message shows; a SodaPop plays 7 on open, 3 on close and 13 on a shake
+  (including a modal refusing dismissal), all quiet, with vibrations. Each is a
+  cancelable, bubbling, composed `neodigm-wired4sound-cue` event (`detail: { sound,
+  level, vibrate }`) from the component. `preventDefault()` silences or replaces it, and
+  a component themed `disabled` is silent. Don't add a click trigger to a SodaPop button
+  to get a sound: it already has one, so the two would play together. A custom
+  component asks the same way: `cue(this, n, { level, vibrate })` from `/conductor`,
+  with no import of the element.
 - Migrating: `neodigmWired4Sound.sound(n, "QUITE")` → `sound(n, { level: 'quiet' })`;
-  `pause()`/`play()` → `muted`; `setVolume` → `volume`. Other components do not
-  play sounds yet.
+  `pause()`/`play()` → `muted`; `setVolume` → `volume`. Other components (Tulip,
+  Poptart, the conductor's `shake`) do not play sounds yet.
+
+### `<neodigm-demo-gate>` — a demo behind a time-limited key
+
+Import `/demo-gate`. Built new, with no original. Put one on the page and it covers the
+viewport until a valid key is entered.
+
+```html
+<neodigm-demo-gate data-n55-theme="brand"></neodigm-demo-gate>
+```
+- **States**, reflected as `state` on the host:
+  - **LOCKED** (default): a black scrim and a key modal, with the context menu disabled.
+  - **OPENED**: nothing is drawn. The key is remembered in localStorage
+    (`storage-key`, default `n55-demo-gate`) and the gate locks again at its To time.
+  - **ADMIN**: when the URL has `?admin=true`, From/To date-time pickers generate a
+    key, with a Copy button.
+- **A key** is From and To as epoch *seconds*, plus a 3-digit checksum
+  (`(from + to) % 1000`), joined by U+2063 INVISIBLE SEPARATOR. Pasting a key whose
+  separators were stripped still works: any non-digits separate, and 23 bare digits
+  split 10/10/3. A key opens from From until To.
+- **Headless on `/conductor`:** `makeGateKey(from, to)` takes Dates or ms;
+  `checkGateKey(key, now?)` returns `'valid'|'malformed'|'early'|'expired'`; also
+  `readGateKey`. A script can mint keys with no browser.
+- **Methods and events:** `unlock(key)`, `lock()` (forgets the key), `generatedKey`.
+  Events `neodigm-demo-gate-state` `{ state }` and `neodigm-demo-gate-key`
+  `{ key, from, to }`.
+- **Tell the user plainly that it is not access control.** The page sits behind the
+  scrim in the browser, `?admin=true` is open to anyone, and the checksum is not a
+  secret. Never use it to protect data; anything private needs a server check
+  (`<neodigm-legit>` and a real backend).
 
 ## Choreography
 
