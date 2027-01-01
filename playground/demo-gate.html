@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Neodigm 55 UX — demo gate</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1rem;
+      background: Canvas; color: CanvasText; }
+    code { background: color-mix(in srgb, CanvasText 8%, transparent); padding: 0 .3em; border-radius: 3px; }
+    button { font: inherit; padding: .4rem .9rem; border-radius: 6px;
+      border: 1px solid color-mix(in srgb, CanvasText 25%, transparent); cursor: pointer; }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .75rem 0; }
+  </style>
+</head>
+<body>
+  <neodigm-demo-gate data-n55-theme="brand" storage-key="n55-playground-gate"></neodigm-demo-gate>
+
+  <h1>The unreleased product</h1>
+  <p>This is what the prospect sees once the salesperson has entered a key.</p>
+  <p>State: <code id="state">…</code></p>
+  <div class="row">
+    <button id="lock">lock()</button>
+    <a href="?admin=true"><button>ADMIN: make a key</button></a>
+    <a href="demo-gate.html"><button>Locked view</button></a>
+    <a href="./#demo-gate">Back to the playground</a>
+  </div>
+  <p>The playground mints a key valid for the next hour; ADMIN makes one for any window.
+    An accepted key is remembered until its To time, so <code>lock()</code> is how to see
+    the locked screen again.</p>
+
+  <script type="module">
+    import { installTheme } from '../index.js';
+    installTheme();
+    const gate = document.querySelector('neodigm-demo-gate');
+    const state = document.getElementById('state');
+    const show = () => { state.textContent = gate.getAttribute('state') ?? '…'; };
+    gate.addEventListener('neodigm-demo-gate-state', show);
+    setTimeout(show);
+    document.getElementById('lock').onclick = () => gate.lock();
+  </script>
+</body>
+</html>

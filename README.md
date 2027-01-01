@@ -19,6 +19,8 @@ action, to acknowledge that something happened, to make a page feel alive.
 This package is that idea rebuilt as standards-based custom elements, with the
 choreography kept as the product rather than discarded as an implementation detail.
 
+**[Try every component in the playground →](https://mach-five-group.github.io/machvive-neodigm55-ux/playground/)**
+
 ```js
 import { robinTheme } from '@machfivetechchicago/machvive-neodigm55-ux/conductor';
 

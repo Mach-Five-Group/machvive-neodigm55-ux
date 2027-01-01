@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Neodigm 55 UX — playground</title>
+  <meta name="description" content="Try every Neodigm 55 UX web component in the browser.">
+  <!--
+    The playground loads ../index.js, so it always runs the code beside it: the
+    working tree locally, and the tagged release on GitHub Pages. ES modules do not
+    load over file://, so serve the repo root and open this page:
+      python3 -m http.server  →  http://localhost:8000/playground/
+    test/playground.test.js fails when a component is missing from it.
+  -->
+  <style>
+    /* The page opts into following the OS; data-n55-scheme can pin it. */
+    :root { color-scheme: light dark; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem;
+      background: Canvas; color: CanvasText; }
+    section { border: 1px solid color-mix(in srgb, CanvasText 18%, transparent); border-radius: 8px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+    h2 { margin-top: 0; }
+    code { background: color-mix(in srgb, CanvasText 8%, transparent); padding: 0 .3em; border-radius: 3px; }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .75rem 0; }
+    button { font: inherit; padding: .4rem .9rem; border-radius: 6px; border: 1px solid color-mix(in srgb, CanvasText 25%, transparent); cursor: pointer; }
+    nav.toc { display: flex; flex-wrap: wrap; gap: .25rem .9rem; font-size: .9rem; }
+    pre { background: color-mix(in srgb, CanvasText 8%, transparent); padding: .6rem .8rem; border-radius: 6px; overflow-x: auto; }
+    pre code { background: none; padding: 0; }
+    table.routes { border-collapse: collapse; font-size: .9rem; }
+    table.routes td, table.routes th { padding: .15rem .6rem; text-align: left; }
+    .yes { color: var(--n55-success-deep); font-weight: 600; }
+    .no { opacity: .45; }
+    .sounds button { min-width: 3rem; }
+    #gate-key { word-break: break-all; }
+
+    /* Plain HTML instruments: they read the palette the conductor installs. */
+    [data-n55-theme] { transition: background-color .2s, color .2s; }
+  </style>
+  <style id="chip-themes"></style>
+</head>
+<body>
+  <h1>Neodigm 55 UX — playground</h1>
+  <p>Every web component in
+    <a href="https://www.npmjs.com/package/@machfivetechchicago/machvive-neodigm55-ux"><code>@machfivetechchicago/machvive-neodigm55-ux</code></a><span id="version"></span>,
+    live, plus the conductor that choreographs them. Vanilla custom elements, no
+    dependencies, no build step.
+    <a href="https://github.com/Mach-Five-Group/machvive-neodigm55-ux#readme">README</a> ·
+    <a href="https://github.com/Mach-Five-Group/machvive-neodigm55-ux/wiki">Wiki</a></p>
+  <pre><code>npm install @machfivetechchicago/machvive-neodigm55-ux</code></pre>
+  <nav class="toc" aria-label="Components">
+    <a href="#conductor">robinTheme</a> <a href="#toast">toast</a> <a href="#marquee">marquee</a>
+    <a href="#tulip">tulip</a> <a href="#buffet">buffet</a> <a href="#side-dish">side-dish</a>
+    <a href="#sodapop">sodapop</a> <a href="#poptart">poptart</a> <a href="#acticon">acticon</a>
+    <a href="#effects">conductor effects</a> <a href="#wired4sound">wired4sound</a>
+    <a href="#legit">legit</a> <a href="#demo-gate">demo-gate</a>
+  </nav>
+  <p class="row">
+    <label><input type="checkbox" id="sound-on" checked> Sound</label>
+    <label>Scheme
+      <select id="scheme">
+        <option value="">follow the OS</option>
+        <option value="light">data-n55-scheme="light"</option>
+        <option value="dark">data-n55-scheme="dark"</option>
+      </select>
+    </label>
+  </p>
+
+  <!-- Conductor ------------------------------------------------------------ -->
+  <section id="conductor">
+    <h2>Conductor — <code>robinTheme()</code></h2>
+    <p>Sweeps a colour across every <code>[data-n55-theme]</code> element on the page —
+      these chips, and the component hosts below — then restores each one.</p>
+    <div class="row" id="chips"></div>
+    <div class="row">
+      <label>Colour <select id="robin-theme"></select></label>
+      <button id="robin-go">robinTheme()</button>
+      <button id="robin-party">robinTheme('party', { flashTab: true })</button>
+      <button id="motion">Toggle motion</button>
+      <span id="motion-state"></span>
+    </div>
+  </section>
+
+  <!-- Toast ---------------------------------------------------------------- -->
+  <section id="toast">
+    <h2><code>&lt;neodigm-toast&gt;</code></h2>
+    <p>Declarative via <code>data-n55-toast</code>, or imperative via <code>.show()</code>.
+      <code>|</code> breaks a line; markup is shown as text.</p>
+    <div class="row">
+      <button data-n55-toast="Saved ✨" data-n55-theme="success">Declarative (success)</button>
+      <button data-n55-toast="Something went wrong|Please try again" data-n55-theme="danger">Two lines (danger)</button>
+      <button id="toast-queue">Queue three</button>
+      <button id="toast-markup">&lt;b&gt;Not bold&lt;/b&gt;</button>
+    </div>
+    <neodigm-toast></neodigm-toast>
+  </section>
+
+  <!-- Marquee -------------------------------------------------------------- -->
+  <section id="marquee">
+    <h2><code>&lt;neodigm-marquee&gt;</code></h2>
+    <p>Hover to reverse, hold the mouse down to pause.</p>
+    <p><neodigm-marquee text="Ready when you are — remember when the Web was fun?   "></neodigm-marquee></p>
+    <p><neodigm-marquee text="Shipping [brand]free[/brand] this week, [success]no code[/success] required   " direction="rtl"></neodigm-marquee></p>
+    <p><neodigm-marquee data-n55-theme="night" text="I am themed on the host, so robinTheme sweeps me too   " speed="90"></neodigm-marquee></p>
+    <div class="row">
+      <button id="mrq-pause">Pause all</button>
+      <button id="mrq-play">Play all</button>
+    </div>
+  </section>
+
+  <!-- Tulip ---------------------------------------------------------------- -->
+  <section id="tulip">
+    <h2><code>&lt;neodigm-tulip&gt;</code></h2>
+    <p>One tip serves every trigger. Hover or focus a button; Escape closes.</p>
+    <div class="row">
+      <button data-n55-tulip="Simple tip">Simple</button>
+      <button data-n55-tulip='{"msg":"Advanced|Two lines","theme":"primary","position":"right","size":"medium"}'>JSON, right</button>
+      <button data-n55-tulip='{"msg":"Below, large","theme":"marcom","position":"bottom","size":"large"}'>Bottom, large</button>
+      <button data-n55-tulip='{"msg":"Scrolling news from the marquee","mrq":true,"theme":"info"}'>Marquee tip</button>
+      <button data-n55-tulip='{"msg":"You will never see me"}' id="tulip-veto">Vetoed</button>
+      <button id="tulip-open">openFor('#tulip-target')</button>
+      <span id="tulip-target" data-n55-tulip='{"msg":"Opened from code","theme":"warning"}'>🎯 target</span>
+    </div>
+    <neodigm-tulip></neodigm-tulip>
+  </section>
+
+  <!-- Buffet ----------------------------------------------------------------->
+  <section id="buffet">
+    <h2><code>&lt;neodigm-buffet&gt;</code></h2>
+    <p>Two-level menu from metadata. Widths split the container evenly; the selection's
+      children sit below at half height. The theme on the host colours the whole menu,
+      so the sweep above recolours it as one. "People" carries its own accent.</p>
+    <neodigm-buffet id="buffet" data-n55-theme="brand"></neodigm-buffet>
+    <p>Unthemed, and pinned dark on its own with <code>data-n55-scheme="dark"</code>:</p>
+    <neodigm-buffet id="buffet-dark" data-n55-scheme="dark"></neodigm-buffet>
+    <div class="row">
+      <label>Theme
+        <select id="buffet-theme"></select>
+      </label>
+      <button id="buffet-sync">select('shows', 'clips')</button>
+      <button id="buffet-count">updateCount('inbox', +1)</button>
+      <label><input type="checkbox" id="buffet-veto"> Veto changes</label>
+    </div>
+    <p><code id="buffet-log">click something</code></p>
+  </section>
+
+  <!-- SideDish -------------------------------------------------------------->
+  <section id="side-dish">
+    <h2><code>&lt;neodigm-side-dish&gt;</code></h2>
+    <p>A scrollable panel that slides in from the right over its container, 40% wide and
+      full height. Scrim, Escape or the X closes it. The host theme colours only the X.</p>
+    <div class="row">
+      <label>Theme
+        <select id="dish-theme"><option value="">(none)</option></select>
+      </label>
+      <button id="dish-open">Open in the box</button>
+      <button id="dish-page">Open over the page</button>
+      <label><input type="checkbox" id="dish-veto"> Veto closing</label>
+    </div>
+    <div id="dish-box" style="position: relative; height: 320px; border: 1px solid; overflow: hidden; padding: 12px">
+      <p>The container. The panel covers 40% of it; the scrim covers the rest.</p>
+      <neodigm-side-dish id="dish" label="Details" data-n55-theme="brand">
+        <h3 slot="title">Details</h3>
+        <div id="dish-body"></div>
+      </neodigm-side-dish>
+    </div>
+    <p><code id="dish-log">open it</code></p>
+    <neodigm-side-dish id="dish-full" label="Page panel" style="position: fixed" data-n55-theme="danger">
+      <h3 slot="title">Over the page</h3>
+      <p>Fixed to the viewport by styling the host <code>position: fixed</code>.</p>
+    </neodigm-side-dish>
+  </section>
+
+  <!-- SodaPop --------------------------------------------------------------->
+  <section id="sodapop">
+    <h2><code>&lt;neodigm-sodapop&gt;</code></h2>
+    <p>Popups from templates. Scrim, Escape or the X closes; a modal shakes. With sound on,
+      each opens, closes and shakes with the original's sounds.</p>
+    <div class="row">
+      <button data-n55-sodapop-id="pop-small" aria-haspopup="dialog">Small</button>
+      <button data-n55-sodapop-id="pop-large" aria-haspopup="dialog">Large, scrolling</button>
+      <button data-n55-sodapop-id="pop-modal" aria-haspopup="dialog">Modal</button>
+      <button data-n55-sodapop-id="pop-drawer" aria-haspopup="dialog">Slide-right drawer</button>
+      <button data-n55-sodapop-id="pop-small" data-n55-theme="disabled">Disabled</button>
+      <button id="pop-shake">show('pop-small').shake()</button>
+    </div>
+    <p><code id="pop-log">open one</code></p>
+    <neodigm-sodapop id="pop" data-n55-theme="danger"></neodigm-sodapop>
+    <template id="pop-small" data-n55-sodapop-size="small">
+      <h3>Small popup</h3><p>Fixed while the page scrolls; the page behind is blurred.</p>
+    </template>
+    <template id="pop-large" data-n55-sodapop-size="large">
+      <h3>Large popup</h3>
+      <p>Lots of content.</p><p>Lots of content.</p><p>Lots of content.</p><p>Lots of content.</p>
+      <p>Lots of content.</p><p>Lots of content.</p><p>Lots of content.</p><p>Lots of content.</p>
+      <p>Lots of content.</p><p>Lots of content.</p><p>Lots of content.</p><p>Lots of content.</p>
+      <p>Lots of content.</p><p>Lots of content.</p><p>Lots of content.</p><p>The end.</p>
+    </template>
+    <template id="pop-modal" data-n55-sodapop-modal="true" data-n55-sodapop-size="xsmall">
+      <h3>Modal</h3><p>The scrim and Escape shake it.</p>
+      <button onclick="document.getElementById('pop').close()">I agree</button>
+    </template>
+    <template id="pop-drawer" data-n55-sodapop-transition="slide-right" data-n55-sodapop-size="small">
+      <h3>Drawer</h3><p>The original's slide-right transition.</p>
+    </template>
+  </section>
+
+  <section id="poptart">
+    <h2><code>&lt;neodigm-poptart&gt;</code></h2>
+    <p>Click, hover and right-click triggers. Type in the form, close it, open it again: the text is still there.</p>
+    <p class="row"><button id="pt-shake">Open bottom, then shake() (sound 13)</button></p>
+    <p style="display:flex;gap:24px;flex-wrap:wrap">
+      <button id="pt-b" data-n55-theme="brand" data-n55-poptart-click="pt-form">bottom (click)</button>
+      <button id="pt-t" data-n55-theme="danger" data-n55-poptart-hover="pt-top">top (hover)</button>
+      <button id="pt-r" data-n55-theme="success" data-n55-poptart-click="pt-right">right (click)</button>
+      <button id="pt-l" data-n55-poptart-rightclick="pt-left" style="margin-left:280px">left (right-click)</button>
+    </p>
+    <neodigm-poptart id="pt-form" data-n55-poptart='{"w": 256, "position":"bottom"}'>
+      <form style="padding:12px;display:grid;gap:8px"><label>Name <input id="pt-input"></label><button type="button">Go</button></form>
+    </neodigm-poptart>
+    <neodigm-poptart id="pt-top" data-n55-poptart='{"w": 220, "position":"top"}'>
+      <p style="margin:12px">Above, by its real height.</p>
+    </neodigm-poptart>
+    <neodigm-poptart id="pt-right" data-n55-poptart='{"w": 200, "h": 120, "position":"right"}'>
+      <p style="margin:12px">Flush right, top edges level.</p><p style="margin:12px">Scrolls.</p><p style="margin:12px">Scrolls.</p><p style="margin:12px">Scrolls.</p>
+    </neodigm-poptart>
+    <neodigm-poptart id="pt-left" data-n55-theme="marcom" data-n55-poptart='{"w": 240, "position":"left"}'>
+      <p style="margin:12px">Flush left. Own theme.</p>
+      <neodigm-marquee text="Paused while closed" data-n55-theme="marcom"></neodigm-marquee>
+    </neodigm-poptart>
+  </section>
+
+  <section id="acticon">
+    <h2><code>&lt;neodigm-acticon&gt;</code> and <code>&lt;neodigm-icon&gt;</code></h2>
+    <p id="ai-themes"><neodigm-acticon data-n55-theme="brand" icon="search" label="brand"></neodigm-acticon><neodigm-acticon data-n55-theme="primary" icon="search" label="primary"></neodigm-acticon><neodigm-acticon data-n55-theme="secondary" icon="search" label="secondary"></neodigm-acticon><neodigm-acticon data-n55-theme="success" icon="search" label="success"></neodigm-acticon><neodigm-acticon data-n55-theme="white" icon="search" label="white"></neodigm-acticon><neodigm-acticon data-n55-theme="ghost" icon="search" label="ghost"></neodigm-acticon><neodigm-acticon data-n55-theme="danger" icon="search" label="danger"></neodigm-acticon><neodigm-acticon data-n55-theme="warning" icon="search" label="warning"></neodigm-acticon><neodigm-acticon data-n55-theme="info" icon="search" label="info"></neodigm-acticon><neodigm-acticon data-n55-theme="disabled" icon="search" label="disabled"></neodigm-acticon><neodigm-acticon data-n55-theme="night" icon="search" label="night"></neodigm-acticon><neodigm-acticon data-n55-theme="marcom" icon="search" label="marcom"></neodigm-acticon><neodigm-acticon data-n55-theme="party" icon="search" label="party"></neodigm-acticon><neodigm-acticon icon="search" label="unthemed"></neodigm-acticon></p>
+    <p id="ai-sizes"><neodigm-acticon data-n55-theme="brand" data-n55-size="pico" icon="settings"></neodigm-acticon><neodigm-acticon data-n55-theme="brand" data-n55-size="micro" icon="settings"></neodigm-acticon><neodigm-acticon data-n55-theme="brand" data-n55-size="xsmall" icon="settings"></neodigm-acticon><neodigm-acticon data-n55-theme="brand" data-n55-size="small" icon="settings"></neodigm-acticon><neodigm-acticon data-n55-theme="brand" data-n55-size="medium" icon="settings"></neodigm-acticon><neodigm-acticon data-n55-theme="brand" data-n55-size="large" icon="settings"></neodigm-acticon><neodigm-acticon data-n55-theme="brand" data-n55-size="xlarge" icon="settings"></neodigm-acticon></p>
+    <p id="ai-legacy">
+      <neodigm-acticon data-n55-theme="marcom" data-n55-size="medium" data-n55-tulip="The original's markup">
+        <neodigm-icon class="material-symbols-outlined">dark_mode</neodigm-icon>
+      </neodigm-acticon>
+      <neodigm-acticon id="ai-pop" data-n55-theme="night" data-n55-size="medium" icon="tune" data-n55-poptart-click="ai-pt"></neodigm-acticon>
+      Inline <neodigm-icon name="send"></neodigm-icon> text <neodigm-icon name="notifications" data-n55-theme="danger"></neodigm-icon>
+    </p>
+    <neodigm-poptart id="ai-pt" data-n55-poptart='{"w": 180}'><p style="margin:12px">Opened from the keyboard.</p></neodigm-poptart>
+  </section>
+
+  <!-- Conductor element ------------------------------------------------------ -->
+  <section id="effects">
+    <h2><code>&lt;neodigm-conductor&gt;</code> — shake, count, type, notify</h2>
+    <p>The original's <code>neodigmUtils</code> effects, from markup. The element draws
+      nothing; while it is on the page, these triggers work. Toggle motion above to see
+      each effect's reduced-motion end state.</p>
+    <neodigm-conductor></neodigm-conductor>
+
+    <div class="row">
+      <button data-n55-shake="#fx-logo, #fx-word">data-n55-shake="#fx-logo, #fx-word"</button>
+      <button data-n55-shake data-n55-theme="danger" class="chip">empty: shakes itself</button>
+      <button data-n55-shake="#fx-logo" data-n55-theme="disabled" class="chip">disabled: does nothing</button>
+    </div>
+    <div style="position: relative; height: 84px; border: 1px dashed #999; border-radius: 6px;">
+      <div id="fx-logo" data-n55-theme="brand" class="chip" style="position: absolute; left: 50%; top: 50%;
+        transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 10px;"
+        title="Centred with transform: it shakes in place"></div>
+    </div>
+    <p>An inline <a id="fx-word" href="#effects" style="display: inline-block">word</a> shakes
+      too, given <code>display: inline-block</code>.</p>
+
+    <div class="row">
+      <button data-n55-typeon-click='{"q1st": "#fx-tag", "msg": "Fast|Small|Yours", "uniqueDelay": 70, "mode": "LOOP"}'>LOOP</button>
+      <button data-n55-typeon-click='{"q1st": "#fx-tag", "msg": "Heads|Tails|Edge", "mode": "RANDOM"}'>RANDOM</button>
+      <button data-n55-typeon-click='{"q1st": "#fx-tag", "msg": "One|Two|Three"}'>once</button>
+      <button data-n55-typeon-click='{"q1st": "#fx-tag", "mode": "OFF"}'>OFF</button>
+    </div>
+    <p id="fx-tag" style="font-size: 1.6rem; min-block-size: 1.6em; margin: .25rem 0;">Pick a mode</p>
+    <p data-n55-typeon-hover='{"msg": "Hover or focus types here, once"}' tabindex="0"
+      style="min-block-size: 1.5em;">Hover or tab to me</p>
+
+    <div class="row">
+      <span id="fx-num" style="font-size: 1.6rem; font-variant-numeric: tabular-nums; min-width: 6ch;">0</span>
+      <button id="fx-count">countTo(random)</button>
+      <button id="fx-zero">countTo(0)</button>
+    </div>
+
+    <div class="row">
+      <button data-n55-notify="Your export is ready" data-n55-notify-title="Exports" id="fx-notify">data-n55-notify</button>
+      <span id="fx-notify-log"></span>
+    </div>
+  </section>
+
+  <!-- Wired4Sound ------------------------------------------------------------ -->
+  <section id="wired4sound">
+    <h2><code>&lt;neodigm-wired4sound&gt;</code></h2>
+    <p>While one is on the page, sound is on; the Sound box at the top sets its
+      <code>muted</code>. The numbered buttons call <code>sound(n, { level })</code>; the row below
+      uses the attributes, <code>data-n55-wired4sound-hover</code> and
+      <code>-click</code>. Toast, SodaPop and Poptart ask it for their own sounds.</p>
+    <div class="row sounds" id="sound-grid"></div>
+    <div class="row">
+      <a href="#wired4sound" data-n55-wired4sound-hover="3">Hover me (3)</a>
+      <button data-n55-wired4sound-click="vibrate">vibrate (Android)</button>
+      <button data-n55-wired4sound-click="13" data-n55-theme="disabled" class="chip">disabled: silent</button>
+      <label>Level <select id="sound-level"><option>quiet</option><option selected>normal</option><option>loud</option></select></label>
+    </div>
+    <neodigm-wired4sound id="w4s"></neodigm-wired4sound>
+  </section>
+
+  <!-- Legit ----------------------------------------------------------------- -->
+  <section id="legit">
+    <h2><code>&lt;neodigm-legit&gt;</code></h2>
+    <p>The self-serve sign-in flow. It draws nothing: it holds the state, says where to
+      go, and guards the eleven built-in routes. Here the navigate events are only
+      logged; a real app hands them to its router.</p>
+    <div class="row">
+      <button id="legit-signin">doSignin('demo-token')</button>
+      <button id="legit-signout">doSignout()</button>
+      <button id="legit-unverf">doUNVERF()</button>
+      <strong>state: <code id="legit-state">…</code></strong>
+    </div>
+    <p>Navigations: <code id="legit-log">the splash lands in about three seconds</code></p>
+    <table class="routes"><thead><tr><th>Route</th><th>isRouteAllowed()</th></tr></thead><tbody id="legit-routes"></tbody></table>
+    <neodigm-legit id="legit-el" base="https://api.example.invalid" storage-key="n55-playground-legit"></neodigm-legit>
+  </section>
+
+  <!-- Demo gate ------------------------------------------------------------- -->
+  <section id="demo-gate">
+    <h2><code>&lt;neodigm-demo-gate&gt;</code></h2>
+    <p>Lets salespeople show software that isn't released yet: on a video call the demo
+      opens to a black screen until a key is entered. It covers the whole page, so it
+      has a page of its own.</p>
+    <div class="row">
+      <a href="demo-gate.html"><button>Open the locked demo</button></a>
+      <a href="demo-gate.html?admin=true"><button>Open the ADMIN view</button></a>
+    </div>
+    <p>A key for the next hour, minted here with <code>makeGateKey()</code>:</p>
+    <div class="row">
+      <code id="gate-key"></code>
+      <button id="gate-copy">Copy</button>
+    </div>
+  </section>
+
+  <script type="module">
+    import {
+      installTheme, THEMES, THEME_NAMES, robinTheme,
+      motionAllowed, setMotionAllowed, onMotionChange, countTo,
+      LEGIT_ROUTES, SOUND_PRESETS, makeGateKey
+    } from '../index.js';
+
+    installTheme();
+
+    fetch('../package.json').then((r) => r.json())
+      .then((p) => { document.getElementById('version').textContent = ` ${p.version}`; })
+      .catch(() => {});
+
+    document.getElementById('scheme').onchange = (e) => {
+      if (e.target.value) document.documentElement.setAttribute('data-n55-scheme', e.target.value);
+      else document.documentElement.removeAttribute('data-n55-scheme');
+    };
+
+    // Chips: one plain element per theme. Their CSS comes from the palette's
+    // custom properties, generated from THEMES rather than hand-written.
+    document.getElementById('chip-themes').textContent = Object.keys(THEMES)
+      .map((t) => `.chip[data-n55-theme="${t}"] { background: var(--n55-${t}); color: var(--n55-${t}-ink); border-color: var(--n55-${t}-deep); }`)
+      .join('\n') + '\n.chip[data-n55-theme="white"] { border-color: #bbb; }';
+    const chips = document.getElementById('chips');
+    for (const t of THEME_NAMES) {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = t;
+      b.setAttribute('data-n55-theme', t);
+      chips.append(b);
+    }
+
+    // Conductor
+    const robinPick = document.getElementById('robin-theme');
+    robinPick.append(...THEME_NAMES.filter((t) => t !== 'disabled')
+      .map((t) => new Option(t, t, t === 'brand', t === 'brand')));
+    document.getElementById('robin-go').onclick = () => robinTheme(robinPick.value);
+    document.getElementById('robin-party').onclick = () => robinTheme('party', { flashTab: true });
+    const state = document.getElementById('motion-state');
+    const showMotion = (on) => { state.textContent = on ? 'motion: on' : 'motion: off (end state only)'; };
+    showMotion(motionAllowed());
+    onMotionChange(showMotion);
+    document.getElementById('motion').onclick = () => setMotionAllowed(!motionAllowed());
+
+    // Toast
+    const toast = document.querySelector('neodigm-toast');
+    document.getElementById('toast-queue').onclick = () => toast
+      .show('First', { theme: 'brand', duration: 1500 })
+      .show('Second', { theme: 'warning', duration: 1500 })
+      .show('Third, and the tab flashes', { theme: 'party', duration: 2500, flashTab: true });
+    document.getElementById('toast-markup').onclick = () =>
+      toast.show('<b>Not bold</b> — rendered as text', { theme: 'info' });
+
+    // Marquee
+    const marquees = document.querySelectorAll('section neodigm-marquee');
+    document.getElementById('mrq-pause').onclick = () => marquees.forEach((m) => m.pause());
+    document.getElementById('mrq-play').onclick = () => marquees.forEach((m) => m.play());
+
+    // Buffet
+    const buffet = document.getElementById('buffet');
+    buffet.items = [
+      { token: 'home', caption: 'Home', tagline: 'Back to the start' },
+      { token: 'shows', caption: 'Shows', selected: true, secondary: [
+        { token: 'live', caption: 'Live', selected: true }, { token: 'vod', caption: 'On demand' },
+        { token: 'clips', caption: 'Clips' }, { token: 'drafts', caption: 'Drafts', enabled: false }
+      ] },
+      { token: 'people', caption: 'People', theme: 'marcom', secondary: [
+        { token: 'team', caption: 'Team' }, { token: 'guests', caption: 'Guests' }
+      ] },
+      { token: 'inbox', caption: 'Inbox', count: 3, secondary: [
+        { token: 'unread', caption: 'Unread', count: 3 }, { token: 'all', caption: 'All' }
+      ] },
+      { token: 'admin', caption: 'Admin', enabled: false }
+    ];
+    document.getElementById('buffet-dark').items = buffet.items;
+
+    const pop = document.getElementById('pop');
+    const popLog = document.getElementById('pop-log');
+    for (const kind of ['open', 'opened', 'close']) {
+      pop.addEventListener(`neodigm-sodapop-${kind}`, (e) => {
+        popLog.textContent = `${kind} ${JSON.stringify({ id: e.detail.id, reason: e.detail.reason })}`;
+      });
+    }
+    document.getElementById('pop-shake').onclick = () => pop.show('pop-small').shake();
+
+    const ptForm = document.getElementById('pt-form');
+    document.getElementById('pt-shake').onclick = (e) => {
+      e.stopPropagation();   // the click would otherwise close it as an outside click
+      if (!ptForm.open) ptForm.show(document.getElementById('pt-b'));
+      setTimeout(() => ptForm.shake(), 250);
+    };
+
+    const dish = document.getElementById('dish');
+    document.getElementById('dish-body').append(...Array.from({ length: 24 }, (_, i) =>
+      Object.assign(document.createElement('p'), { textContent: `Paragraph ${i + 1} of scrollable content.` })));
+    const dishPick = document.getElementById('dish-theme');
+    dishPick.append(...THEME_NAMES.map((t) => new Option(t, t, t === 'brand', t === 'brand')));
+    dishPick.onchange = () => dishPick.value
+      ? dish.setAttribute('data-n55-theme', dishPick.value) : dish.removeAttribute('data-n55-theme');
+    document.getElementById('dish-open').onclick = () => dish.show();
+    document.getElementById('dish-page').onclick = () => document.getElementById('dish-full').show();
+    const dishLog = document.getElementById('dish-log');
+    for (const d of [dish, document.getElementById('dish-full')]) {
+      d.addEventListener('neodigm-side-dish-close', (e) => {
+        if (document.getElementById('dish-veto').checked) e.preventDefault();
+        dishLog.textContent = JSON.stringify({ ...e.detail, vetoed: e.defaultPrevented });
+      });
+    }
+    const pick = document.getElementById('buffet-theme');
+    pick.append(...THEME_NAMES.map((t) => new Option(t, t, t === 'brand', t === 'brand')));
+    pick.onchange = () => buffet.setAttribute('data-n55-theme', pick.value);
+    const log = document.getElementById('buffet-log');
+    buffet.addEventListener('neodigm-buffet-select', (e) => {
+      if (document.getElementById('buffet-veto').checked) e.preventDefault();
+      const { level, token, primary, secondary } = e.detail;
+      log.textContent = JSON.stringify({ level, token, primary, secondary, vetoed: e.defaultPrevented });
+    });
+    document.getElementById('buffet-sync').onclick = () => buffet.select('shows', 'clips');
+    let inbox = 3;
+    document.getElementById('buffet-count').onclick = () => buffet.updateCount('inbox', ++inbox);
+
+    // Tulip
+    const tulip = document.querySelector('neodigm-tulip');
+    tulip.addEventListener('neodigm-tulip-open', (ev) => {
+      if (ev.detail.trigger.id === 'tulip-veto') ev.preventDefault();
+    });
+    document.getElementById('tulip-open').onclick = () => tulip.openFor('#tulip-target');
+
+    // Conductor element: the triggers need no script; countTo is a method.
+    const fmt = new Intl.NumberFormat().format;
+    document.getElementById('fx-count').onclick = () =>
+      countTo('#fx-num', 1000 + Math.floor(Math.random() * 9000), { format: fmt });
+    document.getElementById('fx-zero').onclick = () => countTo('#fx-num', 0, { format: fmt });
+    document.getElementById('fx-notify').addEventListener('click', () => setTimeout(() => {
+      document.getElementById('fx-notify-log').textContent =
+        `permission: ${globalThis.Notification?.permission ?? 'unsupported'}`;
+    }, 300));
+
+    // Wired4Sound
+    const w4s = document.getElementById('w4s');
+    document.getElementById('sound-on').onchange = (e) => { w4s.muted = !e.target.checked; };
+    const grid = document.getElementById('sound-grid');
+    const level = document.getElementById('sound-level');
+    SOUND_PRESETS.forEach((_, n) => {
+      const b = document.createElement('button');
+      b.textContent = n;
+      b.title = `sound(${n})`;
+      b.onclick = () => w4s.sound(n, { level: level.value });
+      grid.append(b);
+    });
+
+    // Legit
+    const legit = document.getElementById('legit-el');
+    const legitState = document.getElementById('legit-state');
+    const legitLog = document.getElementById('legit-log');
+    const routes = document.getElementById('legit-routes');
+    const drawRoutes = () => {
+      legitState.textContent = legit.stateName;
+      routes.replaceChildren(...LEGIT_ROUTES.map(({ token }) => {
+        const tr = document.createElement('tr');
+        const ok = legit.isRouteAllowed(token);
+        tr.innerHTML = '<td><code></code></td><td></td>';
+        tr.querySelector('code').textContent = token;
+        tr.cells[1].textContent = ok ? 'allowed' : 'refused';
+        tr.cells[1].className = ok ? 'yes' : 'no';
+        return tr;
+      }));
+    };
+    legit.addEventListener('neodigm-legit-state', drawRoutes);
+    legit.addEventListener('neodigm-legit-navigate', (e) => {
+      legitLog.textContent = `${e.detail.token} → /${e.detail.path}`;
+    });
+    document.getElementById('legit-signin').onclick = () => legit.doSignin('demo-token');
+    document.getElementById('legit-signout').onclick = () => legit.doSignout();
+    document.getElementById('legit-unverf').onclick = () => legit.doUNVERF();
+    setTimeout(drawRoutes);
+
+    // Demo gate
+    const now = Date.now();
+    const gateKey = makeGateKey(now - 60_000, now + 3_600_000);
+    document.getElementById('gate-key').textContent = gateKey;
+    document.getElementById('gate-copy').onclick = async (e) => {
+      await navigator.clipboard?.writeText(gateKey);
+      e.target.textContent = 'Copied';
+    };
+  </script>
+</body>
+</html>

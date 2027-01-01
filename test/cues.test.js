@@ -81,7 +81,11 @@ describe('the components ask for the original\'s sounds', () => {
     toast.show('one', { duration: 5 });
     toast.show('two', { duration: 5 });
     assert.equal(heard.length, 1, 'the second waits in the queue, silent');
-    await new Promise((r) => setTimeout(r, 30));
+    // Poll rather than sleep a fixed time: under load the queue can take longer
+    // than any short sleep to move on, and a fixed 30ms failed that way.
+    for (let waited = 0; heard.length < 2 && waited < 1000; waited += 10) {
+      await new Promise((r) => setTimeout(r, 10));
+    }
     assert.deepEqual(heard, [
       { sound: 1, level: 'quiet', vibrate: [48, 56], from: 'neodigm-toast' },
       { sound: 1, level: 'quiet', vibrate: [48, 56], from: 'neodigm-toast' }

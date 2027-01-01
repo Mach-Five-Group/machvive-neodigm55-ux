@@ -122,7 +122,7 @@ published as authored, so whatever is on disk is what consumers load.
 
 ## Adding a component
 
-Four places, and missing any one breaks either the bulk import or the cherry-pick:
+Seven places, and missing any one breaks the bulk import, the cherry-pick or a test:
 
 1. `src/wc/<tag-name>/<tag-name>.js` — named `export class` in PascalCase,
    `attachShadow({ mode: 'open' })` in the constructor, markup and scoped `<style>`
@@ -138,6 +138,9 @@ Four places, and missing any one breaks either the bulk import or the cherry-pic
    `plugins/machvive-neodigm55/skills/machvive-neodigm55/SKILL.md`, and its tag in
    that skill's trigger description. A test fails until both are there, so this is
    not optional — and bump the plugin and marketplace versions together.
+7. A section in `playground/index.html`, with `id="<tag minus neodigm->"` and a
+   link in its contents nav. A test fails until the tag is on a playground page.
+   A component that takes over the page gets its own page, as the demo gate does.
 
 Call `paletteReaches(this)` when the component first shows something themed (on
 open, or a tick after connecting if it is always visible). It is the only signal
@@ -299,6 +302,16 @@ token; remove it and publishing fails with nothing able to substitute. The trust
 publisher is configured against this repo **and this workflow filename** — renaming
 `publish.yml` breaks publishing until the npm config is updated to match.
 
+**The playground deploys on the same tag**, from `.github/workflows/playground.yml`
+to GitHub Pages (`mach-five-group.github.io/machvive-neodigm55-ux/playground/`). It
+is a separate workflow because the npm trusted publisher is bound to `publish.yml`
+by name; a test keeps Pages out of that file. The site is `index.js`, `src/` and
+`playground/` side by side, because the playground imports `../index.js`: it runs
+the working tree locally and the tagged release when deployed, never a CDN copy.
+Pages must be set to deploy from GitHub Actions in the repo settings. `playground/`
+is outside the `files` allowlist, so it never ships to npm. `design/demo.html` was
+its local ancestor and is superseded.
+
 **Registry propagation takes minutes, not seconds.** `0.0.1` took roughly three
 minutes to appear. npm's own notice says so. Poll; do not conclude the publish failed.
 
@@ -382,6 +395,5 @@ One decision deliberately deferred:
 properties: a UI that writes `--n55-*` to `:root` and exports a stylesheet or token
 JSON. `themeCss(themes, selector)` exists for exactly this and is Node-importable.
 
-Still missing from the release pipeline: a playground with a Playwright contrast
-audit across themes, and the wiki's actual content (the workflow is set up; no pages
-are written yet).
+Still missing from the release pipeline: a Playwright contrast audit across themes,
+run against the playground.
