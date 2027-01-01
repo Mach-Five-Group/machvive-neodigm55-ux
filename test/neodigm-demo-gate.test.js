@@ -157,6 +157,85 @@ describe('<neodigm-demo-gate> LOCKED', () => {
   });
 });
 
+describe('<neodigm-demo-gate> presenter links', () => {
+  function withLinks(inner, attrs = '') {
+    document.body.innerHTML = `<neodigm-demo-gate ${attrs}>${inner}</neodigm-demo-gate>`;
+    const el = document.querySelector('neodigm-demo-gate');
+    return { el, $: (q) => el.shadowRoot.querySelector(q), links: () => [...el.shadowRoot.querySelectorAll('.links a')] };
+  }
+  const flush = () => tick();   // MutationObserver callbacks run as microtasks
+
+  test('each <a href> child shows below OK, opening in a new tab', () => {
+    const { el, $, links } = withLinks(
+      '<a href="https://example.com/overview">Watch the overview</a><a href="/pricing"> Pricing </a>');
+    const shown = links();
+    assert.equal(shown.length, 2);
+    assert.equal($('.links').hidden, false);
+    assert.deepEqual(shown.map((a) => a.getAttribute('href')), ['https://example.com/overview', new URL('/pricing', document.baseURI).href]);
+    for (const a of shown) {
+      assert.equal(a.target, '_blank');
+      assert.equal(a.rel, 'noopener');
+      assert.equal(a.getAttribute('part'), 'link');
+    }
+    assert.equal(shown[0].firstChild.textContent, 'Watch the overview');
+    assert.equal(shown[1].firstChild.textContent, 'Pricing');
+    assert.match(shown[0].textContent, /\(opens in a new tab\)$/);
+    // Below OK: the links come after the key form in the modal.
+    const order = [...$('dialog').children];
+    assert.ok(order.indexOf($('.links')) > order.indexOf($('.lock')));
+    // The page's own anchors are left as written.
+    assert.equal(el.querySelector('a').hasAttribute('target'), false);
+  });
+
+  test('no links, no space: the list stays hidden', () => {
+    const { $ } = withLinks('<a>no href</a><span><a href="/nested">nested</a></span>');
+    assert.equal($('.links').childElementCount, 0);
+    assert.equal($('.links').hidden, true);
+  });
+
+  test('LOCKED only: not in ADMIN, and gone once OPENED', () => {
+    window.history.replaceState(null, '', '/?admin=true');
+    const admin = withLinks('<a href="/v">Video</a>');
+    assert.equal(admin.el.state, 'ADMIN');
+    assert.equal(admin.$('.links').hidden, true);
+    window.history.replaceState(null, '', '/');
+    const { el, $ } = withLinks('<a href="/v">Video</a>');
+    assert.equal($('.links').hidden, false);
+    el.unlock(live());
+    assert.equal(el.state, 'OPENED');
+    el.lock();
+    assert.equal($('.links').hidden, false, 'locking again shows them again');
+  });
+
+  test('follows the children: added, edited and removed links redraw', async () => {
+    const { el, $, links } = withLinks('');
+    assert.equal($('.links').hidden, true);
+    const a = Object.assign(document.createElement('a'), { href: 'https://example.com/a', textContent: 'A' });
+    el.append(a);
+    await flush();
+    assert.deepEqual(links().map((l) => l.firstChild.textContent), ['A']);
+    assert.equal($('.links').hidden, false);
+    a.textContent = 'Demo reel';
+    await flush();
+    assert.equal(links()[0].firstChild.textContent, 'Demo reel');
+    a.href = 'https://example.com/reel';   // on its own: an attribute change, nothing else
+    await flush();
+    assert.equal(links()[0].getAttribute('href'), 'https://example.com/reel');
+    a.remove();
+    await flush();
+    assert.equal(links().length, 0);
+    assert.equal($('.links').hidden, true);
+  });
+
+  test('stops watching once removed', async () => {
+    const { el, links } = withLinks('<a href="/one">One</a>');
+    el.remove();
+    el.append(Object.assign(document.createElement('a'), { href: '/two', textContent: 'Two' }));
+    await flush();
+    assert.equal(links().length, 1);
+  });
+});
+
 describe('<neodigm-demo-gate> palette', () => {
   test('checks a tick after connecting, so installTheme() just after it counts', async () => {
     const seen = [];

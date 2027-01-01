@@ -424,6 +424,10 @@ write about it for salespeople.
 - **Methods and events:** `unlock(key)`, `lock()` (forgets the key), `generatedKey`.
   Events `neodigm-demo-gate-state` `{ state }` and `neodigm-demo-gate-key`
   `{ key, from, to }`.
+- **Presenter links:** `<a href>` children of the gate show on the locked screen as
+  buttons below OK, opening in a new tab. Use them for videos or decks the salesperson
+  may want during the call. They follow changes to the children; parts `links`, `link`.
+  Nested anchors and anchors without `href` are ignored.
 - `lock()` resets it to the key screen between calls. Escape doesn't close the key box,
   and right-click is off on it, which keeps a screen share tidy.
 

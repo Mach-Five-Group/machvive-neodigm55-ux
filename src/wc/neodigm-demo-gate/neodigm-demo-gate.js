@@ -16,6 +16,18 @@
  * - **ADMIN**, when the query string has `admin=true`: the same scrim, with a
  *   modal of two date-time pickers, From and To, that generates a key.
  *
+ * Links for the presenter, such as videos to play on the call, are `<a href>`
+ * children. LOCKED shows each as a button below OK that opens in a new tab:
+ *
+ * ```html
+ * <neodigm-demo-gate data-n55-theme="brand">
+ *   <a href="https://example.com/overview">Watch the overview</a>
+ * </neodigm-demo-gate>
+ * ```
+ *
+ * The gate draws its own copies, so the page's anchors are left as written,
+ * and it redraws them when the children change.
+ *
  * A key is two epoch timestamps and a checksum, joined by an invisible
  * separator; the rules are headless in the conductor (`makeGateKey`,
  * `checkGateKey`), so a script can make keys too.
@@ -88,6 +100,24 @@ const STYLES = `
   }`).join('')}
   .message { min-block-size: 1.25em; margin: 0; font-size: .875rem; }
   .message:empty { min-block-size: 0; }
+  .links { display: grid; gap: 8px; margin-block-start: 12px; }
+  .links[hidden] { display: none; }
+  .links a {
+    display: block;
+    padding: 8px 18px;
+    border: 1px solid var(--n55-line, rgb(0 0 0 / .12));
+    border-radius: 6px;
+    color: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+  .links a:hover { background: var(--n55-line, rgb(0 0 0 / .12)); }
+  .links a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .visually-hidden {
+    position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+  }
   .result[hidden] { display: none; }
 `;
 
@@ -115,6 +145,8 @@ const MARKUP = `
       </div>
     </form>
     <p class="message" part="message" role="alert"></p>
+    <nav class="links" part="links" aria-label="Links" hidden></nav>
+    <template class="link"><a part="link" target="_blank" rel="noopener"><span class="visually-hidden"> (opens in a new tab)</span></a></template>
   </dialog>
 `;
 
@@ -125,6 +157,7 @@ export class NeodigmDemoGate extends HTMLElement {
   #relock = null;
   #generated = '';
   #onContextMenu = (ev) => { if (this.state === LOCKED) ev.preventDefault(); };
+  #watch = null;
 
   constructor() {
     super();
@@ -145,11 +178,15 @@ export class NeodigmDemoGate extends HTMLElement {
       dialog.addEventListener('close', () => { if (this.state !== OPENED && this.isConnected) this.#showDialog(); });
     }
     this.ownerDocument.addEventListener('contextmenu', this.#onContextMenu, true);
+    this.#watch ??= new MutationObserver(() => this.#drawLinks());
+    this.#watch.observe(this, { childList: true, subtree: true, characterData: true, attributeFilter: ['href'] });
+    this.#drawLinks();
     this.#enter(this.#initialState(), false);
   }
 
   disconnectedCallback() {
     this.ownerDocument.removeEventListener('contextmenu', this.#onContextMenu, true);
+    this.#watch?.disconnect();
     clearTimeout(this.#relock);
     this.#relock = null;
   }
@@ -212,6 +249,7 @@ export class NeodigmDemoGate extends HTMLElement {
       root.querySelector('#title').textContent = state === ADMIN ? 'Generate a demo key' : 'Enter your demo key';
       root.querySelector('.lock').hidden = state !== LOCKED;
       root.querySelector('.admin').hidden = state !== ADMIN;
+      this.#showLinks();
       this.#showDialog();
       // A tick later: a gate shows as it connects, which can be before the
       // page's installTheme() has run.
@@ -222,6 +260,25 @@ export class NeodigmDemoGate extends HTMLElement {
         bubbles: true, composed: true, detail: { state }
       }));
     }
+  }
+
+  /** Copies each `<a href>` child into the modal as a new-tab link. */
+  #drawLinks() {
+    const nav = this.shadowRoot.querySelector('.links');
+    const template = this.shadowRoot.querySelector('template.link').content.firstElementChild;
+    nav.replaceChildren(...[...this.querySelectorAll(':scope > a[href]')].map((source) => {
+      const a = template.cloneNode(true);
+      a.href = source.href;
+      a.prepend(source.textContent.trim() || source.href);
+      return a;
+    }));
+    this.#showLinks();
+  }
+
+  /** Links show in LOCKED only, and only when there are some. */
+  #showLinks() {
+    const nav = this.shadowRoot.querySelector('.links');
+    nav.hidden = this.state !== LOCKED || !nav.childElementCount;
   }
 
   #showDialog() {

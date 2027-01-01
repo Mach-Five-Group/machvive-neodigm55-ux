@@ -16,7 +16,10 @@
   </style>
 </head>
 <body>
-  <neodigm-demo-gate data-n55-theme="brand" storage-key="n55-playground-gate"></neodigm-demo-gate>
+  <neodigm-demo-gate data-n55-theme="brand" storage-key="n55-playground-gate">
+    <a href="https://github.com/Mach-Five-Group/machvive-neodigm55-ux#demo-gate-neodigm-demo-gate">How the demo gate works</a>
+    <a href="https://github.com/Mach-Five-Group/machvive-neodigm55-ux/wiki/Demo-Gate">The sales flow</a>
+  </neodigm-demo-gate>
 
   <h1>The unreleased product</h1>
   <p>This is what the prospect sees once the salesperson has entered a key.</p>
@@ -27,6 +30,8 @@
     <a href="demo-gate.html"><button>Locked view</button></a>
     <a href="./#demo-gate">Back to the playground</a>
   </div>
+  <p>The two buttons under OK on the locked screen are <code>&lt;a href&gt;</code>
+    children of the gate: links for the presenter, such as videos, opening in a new tab.</p>
   <p>The playground mints a key valid for the next hour; ADMIN makes one for any window.
     An accepted key is remembered until its To time, so <code>lock()</code> is how to see
     the locked screen again.</p>

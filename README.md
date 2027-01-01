@@ -699,6 +699,20 @@ An accepted key is remembered in localStorage (`storage-key`, default `n55-demo-
 so a reload stays open until the key's To time, when the gate locks again. Escape does
 not dismiss the modal.
 
+**Links for the presenter**, such as videos to play on the call, are `<a href>`
+children. The locked screen shows each as a button below OK that opens in a new tab:
+
+```html
+<neodigm-demo-gate data-n55-theme="brand">
+  <a href="https://example.com/overview">Watch the overview</a>
+  <a href="https://example.com/pricing">Pricing walkthrough</a>
+</neodigm-demo-gate>
+```
+
+Add, change or remove the anchors at any time and the buttons follow. The anchors
+themselves are left as written. Style the buttons through `::part(link)`, and their
+list through `::part(links)`.
+
 **The key** is From and To as epoch seconds and a three-digit checksum, the last three
 digits of their sum, joined by U+2063 INVISIBLE SEPARATOR. ADMIN's Copy button copies it
 whole. A key whose separators were stripped on the way, or retyped with spaces, still
@@ -749,7 +763,7 @@ import in turn, and the `part` names it exposes for `::part()` styling:
 | `neodigm-conductor` | effects, motion, notify, theme | — |
 | `neodigm-legit` | legit | — |
 | `neodigm-wired4sound` | sound, cue, theme | — |
-| `neodigm-demo-gate` | effects, gate, motion, theme | admin, copy, input, lock, message, modal, ok, result |
+| `neodigm-demo-gate` | effects, gate, motion, theme | admin, copy, input, link, links, lock, message, modal, ok, result |
 
 ActIcon renders `<neodigm-icon>`, so vendoring it means vendoring that file too.
 
