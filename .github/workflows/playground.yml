@@ -1,43 +1,36 @@
-name: Playground to GitHub Pages
+name: Playground to gh-pages
 
 # A separate file on purpose: npm's trusted publisher is bound to publish.yml by
 # name, so the playground must never be added to it.
 #
-# Deploys on the same release tags, so the public playground always runs the
-# version on npm. The playground loads ../index.js, which is why the site is the
-# library's own files beside it rather than a copy pinned to a CDN.
+# GitHub Pages serves the gh-pages branch, which shares main's history. On each
+# release tag this fast-forwards gh-pages to the tagged commit, so the public
+# playground (/playground/) always runs the version on npm. The playground loads
+# ../index.js, which is why the site is the repo itself rather than a CDN copy.
+# Never force: if gh-pages has commits main lacks, this fails and someone decides.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: gh-pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  fast-forward:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}playground/
     steps:
       - uses: actions/checkout@v4
-
-      - name: Assemble the site
-        run: |
-          mkdir _site
-          cp -R index.js src playground package.json LICENSE _site/
-          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=playground/"><link rel="canonical" href="playground/"><a href="playground/">Neodigm 55 UX playground</a>\n' > _site/index.html
-
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          fetch-depth: 0
+
+      - name: Fast-forward gh-pages to this release
+        run: |
+          git fetch origin gh-pages
+          git merge-base --is-ancestor origin/gh-pages HEAD \
+            || { echo "::error::gh-pages has commits this release lacks; not forcing"; exit 1; }
+          git push origin HEAD:refs/heads/gh-pages

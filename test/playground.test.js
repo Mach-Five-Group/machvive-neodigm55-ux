@@ -52,12 +52,14 @@ describe('playground', () => {
     assert.ok(!files.some((f) => f.startsWith('playground')), 'playground/ would ship to npm');
   });
 
-  test('deploys from its own workflow, with the files it loads', () => {
+  test('deploys from its own workflow, fast-forwarding gh-pages on a release tag', () => {
     // npm's trusted publisher is bound to publish.yml by name; keep Pages out of it.
     assert.doesNotMatch(read('.github/workflows/publish.yml'), /pages/i);
     const wf = read('.github/workflows/playground.yml');
     assert.match(wf, /tags: \['v\*'\]/);
-    assert.match(wf, /cp -R index\.js src playground package\.json/);
-    assert.match(wf, /actions\/deploy-pages/);
+    assert.match(wf, /git push origin HEAD:refs\/heads\/gh-pages/);
+    // Never force: gh-pages is someone's branch, and a force would erase their commits.
+    assert.doesNotMatch(wf, /--force|push -f|\+HEAD/);
+    assert.match(wf, /merge-base --is-ancestor origin\/gh-pages HEAD/);
   });
 });

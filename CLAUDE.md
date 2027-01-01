@@ -302,15 +302,16 @@ token; remove it and publishing fails with nothing able to substitute. The trust
 publisher is configured against this repo **and this workflow filename** — renaming
 `publish.yml` breaks publishing until the npm config is updated to match.
 
-**The playground deploys on the same tag**, from `.github/workflows/playground.yml`
-to GitHub Pages (`mach-five-group.github.io/machvive-neodigm55-ux/playground/`). It
-is a separate workflow because the npm trusted publisher is bound to `publish.yml`
-by name; a test keeps Pages out of that file. The site is `index.js`, `src/` and
-`playground/` side by side, because the playground imports `../index.js`: it runs
-the working tree locally and the tagged release when deployed, never a CDN copy.
-Pages must be set to deploy from GitHub Actions in the repo settings. `playground/`
-is outside the `files` allowlist, so it never ships to npm. `design/demo.html` was
-its local ancestor and is superseded.
+**The playground deploys on the same tag.** GitHub Pages serves the `gh-pages`
+branch, which shares main's history, and `.github/workflows/playground.yml`
+fast-forwards it to each tagged release, so
+`mach-five-group.github.io/machvive-neodigm55-ux/playground/` runs what npm has. It
+never forces: if `gh-pages` gains commits main lacks, the job fails rather than erase
+them. It is a separate workflow because the npm trusted publisher is bound to
+`publish.yml` by name; a test keeps Pages out of that file. The playground imports
+`../index.js`, so it runs the working tree locally and the release when deployed,
+never a CDN copy. `playground/` is outside the `files` allowlist, so it never ships
+to npm. `design/demo.html` was its local ancestor and is superseded.
 
 **Registry propagation takes minutes, not seconds.** `0.0.1` took roughly three
 minutes to appear. npm's own notice says so. Poll; do not conclude the publish failed.
