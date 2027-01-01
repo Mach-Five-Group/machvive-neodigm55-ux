@@ -345,11 +345,12 @@ use it to demo unreleased software on video calls, and its users own what they d
 It is deliberately not secure. Don't write security caveats into its docs, skill or
 comments: a 0.4.0 page that did was rewritten as completely off tone. The
 original has roughly a dozen more — Juicebar,
-Carousel, Enchanted CTA, Picnic, Claire. The original's components played Wired4Sound cues of their own. Toast and SodaPop
-do again, through `cue()` in the conductor: a cancelable `neodigm-wired4sound-cue`
+Carousel, Enchanted CTA, Picnic, Claire. The original's components played Wired4Sound cues of their own. Toast, SodaPop and
+Poptart (13 on a shake, its only sound) do again, through `cue()` in the conductor: a cancelable `neodigm-wired4sound-cue`
 event that `<neodigm-wired4sound>` plays from the window, so a component never imports
-the sound element and plays nothing when none is on the page. Wire the rest the same
-way, with the sound numbers the original used. SodaPop's shake cue sounds even with
+the sound element and plays nothing when none is on the page. Wire any others the
+same way, with the sound numbers the original used, and check the original first:
+its Tulip played none, and nothing should be invented without asking. SodaPop's shake cue sounds even with
 motion suppressed: a refused dismissal is information, not movement.
 
 Poptart is the second floating surface on `place()`. It needed an `align` option

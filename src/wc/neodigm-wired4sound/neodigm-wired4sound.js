@@ -32,7 +32,7 @@
  *
  * Components ask for their own sounds with a `neodigm-wired4sound-cue` event
  * (see `cue()` in the conductor): a toast as it shows, a SodaPop as it opens,
- * closes and shakes. This element plays them; cancel the event to silence one.
+ * closes and shakes, a Poptart as it shakes. This element plays them; cancel the event to silence one.
  */
 import { THEME_ATTR, OPT_OUT } from '../../conductor/theme.js';
 import { SOUND_PRESETS, SOUND_VOLUME, SOUND_LEVELS, fromZzfx, playVoice } from '../../conductor/sound.js';

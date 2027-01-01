@@ -647,7 +647,8 @@ DOM: `SOUND_PRESETS`, `fromZzfx`, `pitchCurve`, `gainCurve` and `playVoice(ctx, 
 
 **Components play the original's sounds through it.** A toast plays sound 1 as each
 message shows. A SodaPop plays 7 on open, 3 on close and 13 when it shakes, including a
-modal refusing to close. All play quietly, with the original's vibrations. Each one is a
+modal refusing to close. A Poptart plays 13 when it shakes; the original's Poptart was
+silent otherwise, and its Tulip played nothing. All play quietly, with the original's vibrations. Each one is a
 `neodigm-wired4sound-cue` event from the component (bubbling, composed, cancelable,
 `detail: { sound, level, vibrate }`), and this element plays it. With no
 `<neodigm-wired4sound>` on the page, nothing plays. A component themed `disabled` is
@@ -674,7 +675,7 @@ Your own component asks for sounds the same way, with no import of this element:
 - `pause()` / `play()` → `muted`. `setVolume(v)` → `volume`.
 - An unknown sound warns and plays nothing; the original played sound 1.
 - Hover no longer replays for every child the pointer crosses.
-- Toast and SodaPop play their original sounds again; other components do not yet.
+- Toast, SodaPop and Poptart play their original sounds again. Tulip had none.
 
 ## Demo gate: `<neodigm-demo-gate>`
 
@@ -740,7 +741,7 @@ import in turn, and the `part` names it exposes for `::part()` styling:
 | `neodigm-buffet` | theme | primary, secondary |
 | `neodigm-side-dish` | theme, motion | body, close, header, panel, scrim |
 | `neodigm-sodapop` | theme, motion, cue | close, popup, scrim |
-| `neodigm-poptart` | theme, anchor, motion | popup |
+| `neodigm-poptart` | theme, anchor, motion, cue | popup |
 | `neodigm-icon` | theme, icons | glyph |
 | `neodigm-acticon` | theme, icons | icon |
 | `neodigm-conductor` | effects, motion, notify, theme | — |

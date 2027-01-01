@@ -41,7 +41,10 @@
  *   gone with them: a listener that calls `preventDefault()` does the same.
  * - **A hover trigger also opens on focus**, so a keyboard reaches it.
  * - **A borrowed theme is read on every open**, not stamped on the first.
- * - **Sound, haptics and analytics are not wired in.** Listen for the events.
+ * - **A shake plays sound 13**, quiet, with a buzz, while a
+ *   `<neodigm-wired4sound>` is on the page, as in the original; opening and
+ *   closing were silent there and are here. Analytics are not wired in;
+ *   listen for the events.
  *
  * `arrow` and `dismiss` appear in the original's markup but were never
  * implemented; they are still ignored.
@@ -49,6 +52,7 @@
 import { THEMES, THEME_ATTR, OPT_OUT, paletteReaches } from '../../conductor/theme.js';
 import { place, rectOf, SIDES, ALIGNS } from '../../conductor/anchor.js';
 import { motionAllowed } from '../../conductor/motion.js';
+import { cue } from '../../conductor/cue.js';
 
 /** The original's gaps: 10px above and below, flush beside. */
 const GAP = Object.freeze({ top: 10, bottom: 10, left: 0, right: 0 });
@@ -289,12 +293,15 @@ export class NeodigmPoptart extends HTMLElement {
   }
 
   /**
-   * Shakes it, if open. Nothing happens when motion is suppressed.
+   * Shakes it, if open. With motion suppressed it does not move, but its cue
+   * still sounds, as SodaPop's does.
    * @returns {this}
    */
   shake() {
+    if (!this.open) return this;
+    cue(this, 13, { level: 'quiet', vibrate: [48, 32, 8] });
     const pop = this.shadowRoot?.querySelector('.popup');
-    if (!this.open || !pop || !motionAllowed()) return this;
+    if (!pop || !motionAllowed()) return this;
     pop.classList.remove('shake');
     void pop.offsetWidth;       // restart the animation if it is mid-shake
     pop.classList.add('shake');

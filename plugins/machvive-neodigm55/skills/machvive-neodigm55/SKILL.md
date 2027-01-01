@@ -382,9 +382,10 @@ w4s.muted = true;                    // silent, still on the page
   slightly different. One shared AudioContext per page, closed with the last element.
 - Headless on `/conductor`: `SOUND_PRESETS`, `fromZzfx`, `pitchCurve`, `gainCurve`,
   `playVoice(ctx, voice, { gain })`.
-- **Toast and SodaPop play their own sounds while one is on the page:** a toast plays 1
-  as each message shows; a SodaPop plays 7 on open, 3 on close and 13 on a shake
-  (including a modal refusing dismissal), all quiet, with vibrations. Each is a
+- **Toast, SodaPop and Poptart play their own sounds while one is on the page:** a
+  toast plays 1 as each message shows; a SodaPop plays 7 on open, 3 on close and 13 on a
+  shake (including a modal refusing dismissal); a Poptart plays 13 on a shake only. All
+  are quiet, with vibrations. Tulip is silent, as in the original. Each is a
   cancelable, bubbling, composed `neodigm-wired4sound-cue` event (`detail: { sound,
   level, vibrate }`) from the component. `preventDefault()` silences or replaces it, and
   a component themed `disabled` is silent. Don't add a click trigger to a SodaPop button
@@ -392,8 +393,8 @@ w4s.muted = true;                    // silent, still on the page
   component asks the same way: `cue(this, n, { level, vibrate })` from `/conductor`,
   with no import of the element.
 - Migrating: `neodigmWired4Sound.sound(n, "QUITE")` → `sound(n, { level: 'quiet' })`;
-  `pause()`/`play()` → `muted`; `setVolume` → `volume`. Other components (Tulip,
-  Poptart, the conductor's `shake`) do not play sounds yet.
+  `pause()`/`play()` → `muted`; `setVolume` → `volume`. The conductor's `shake()`
+  does not play its sound yet.
 
 ### `<neodigm-demo-gate>` — a demo behind a time-limited key
 

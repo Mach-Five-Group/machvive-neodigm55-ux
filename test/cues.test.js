@@ -2,6 +2,7 @@ import { test, describe, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/wc/neodigm-toast/neodigm-toast.js';
 import '../src/wc/neodigm-sodapop/neodigm-sodapop.js';
+import '../src/wc/neodigm-poptart/neodigm-poptart.js';
 import '../src/wc/neodigm-wired4sound/neodigm-wired4sound.js';
 import { FakeAudioContext } from './fake-audio.js';
 import { CUE_EVENT, cue } from '../src/conductor/cue.js';
@@ -139,6 +140,23 @@ describe('the components ask for the original\'s sounds', () => {
     pop.shadowRoot.querySelector('.scrim').click();
     assert.ok(pop.open);
     assert.deepEqual(heard.map((c) => c.sound), [7, 13]);
+  });
+});
+
+describe('Poptart asks for the original\'s one sound', () => {
+  test('a shake: 13, quiet, even with motion off; open, close and a closed shake are silent', () => {
+    const trigger = add('button');
+    const pop = add('neodigm-poptart', { id: 'p' });
+    pop.shake();
+    pop.show(trigger);
+    assert.ok(pop.open);
+    pop.close();
+    assert.equal(heard.length, 0, 'the original played nothing on open or close');
+    pop.show(trigger);
+    setMotionAllowed(false);
+    pop.shake();
+    assert.deepEqual(heard, [{ sound: 13, level: 'quiet', vibrate: [48, 32, 8], from: 'neodigm-poptart' }]);
+    assert.ok(!pop.shadowRoot.querySelector('.popup').classList.contains('shake'), 'but it did not move');
   });
 });
 
